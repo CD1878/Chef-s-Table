@@ -4,6 +4,15 @@ Dit document beschrijft de exacte actiepunten die uitgevoerd moeten worden om he
 
 ---
 
+## 🌐 0. Live Productie Omgeving
+
+- **Vercel Production App**: `https://chefs-table-app.vercel.app`
+- **Klantsite Gastwidget**: `https://chefs-table-app.vercel.app/demo`
+- **Ondernemersapp Dashboard**: `https://chefs-table-app.vercel.app/manager`
+- **GitHub Repository**: `https://github.com/CD1878/Chef-s-Table.git`
+
+---
+
 ## 🔑 1. API Keys & Environment Variables (Vercel)
 
 Instellen in **Vercel Project Settings ➔ Environment Variables**:

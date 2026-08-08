@@ -14,7 +14,7 @@ Instellen in **Vercel Project Settings ➔ Environment Variables**:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key (client-side read) | Supabase Dashboard ➔ Project Settings ➔ API |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role secret key (server-side ONLY) | Supabase Dashboard ➔ Project Settings ➔ API |
 | `LLM_PROVIDER` | Standaard LLM provider (`google` of `anthropic`) | Standaard ingesteld op `google` |
-| `GEMINI_MODEL` | Google Gemini modelnaam | Standaard ingesteld op `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Google Gemini modelnaam | Standaard ingesteld op `gemini-3.6-flash` (Actuele nieuwste Flash generatie uit de officiële Google AI Studio documentatie; gekozen vanwege de superieure snelheid, function-calling accuratesse en kostenefficiëntie) |
 | `GEMINI_API_KEY` | Google AI Studio API sleutel (Standaard LLM) | **Google AI Studio** (`aistudio.google.com`) ➔ Create API Key |
 | `ANTHROPIC_MODEL` | Anthropic Claude modelnaam (Provider optie) | Standaard ingesteld op `claude-sonnet-4-6` |
 | `ANTHROPIC_API_KEY` | Anthropic Claude API sleutel (Provider optie) | Console.anthropic.com ➔ API Keys |
@@ -36,7 +36,7 @@ Instellen in **Vercel Project Settings ➔ Environment Variables**:
 Zodra `GEMINI_API_KEY` is toegevoegd op Vercel:
 1. Open de live Manager App via `/manager/host-chat`.
 2. Voer een complexe natuurlijke taal-instructie in (bijv. *"Sluit de zaak op Oudjaarsdag en stuur alle al geboekte gasten een annuleringsbericht"*).
-3. **Verificatie**: Verifieer dat `gemini-2.5-flash` via Google AI Studio API de functies in het functieregister aanroept en dat Chef's Table Host de Oranje Bevestigingskaart toont voor akkoord.
+3. **Verificatie**: Verifieer dat `gemini-3.6-flash` via Google AI Studio API de functies in het functieregister aanroept en dat Chef's Table Host de Oranje Bevestigingskaart toont voor akkoord.
 
 ---
 

@@ -28,7 +28,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
 
 LLM_PROVIDER=google
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.6-flash
 GEMINI_API_KEY=<your-google-ai-studio-key>
 
 ANTHROPIC_MODEL=claude-sonnet-4-6

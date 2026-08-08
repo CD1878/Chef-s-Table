@@ -197,7 +197,7 @@ export async function callLLMProvider(rawInput: string): Promise<HostLLMResult |
 
     try {
       const ai = new GoogleGenAI({ apiKey });
-      const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+      const modelName = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
       const response = await ai.models.generateContent({
         model: modelName,
         contents: rawInput,

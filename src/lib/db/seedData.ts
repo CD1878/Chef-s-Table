@@ -108,11 +108,11 @@ export function generateSeedData(): SeedDataset {
 
   // FULLY BOOKED EVENING: Friday 14 August 2026 (All tables 1-5 booked 12:00 - 23:00 for Waitlist testing)
   const fullReservationsA: Reservation[] = [
-    { id: 'd1111111-1111-1111-1111-111111111101', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 2, status: 'confirmed', table_ids: [tableA1_id], source: 'seed' },
-    { id: 'd1111111-1111-1111-1111-111111111102', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 2, status: 'confirmed', table_ids: [tableA2_id], source: 'seed' },
-    { id: 'd1111111-1111-1111-1111-111111111103', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 4, status: 'confirmed', table_ids: [tableA3_id], source: 'seed' },
-    { id: 'd1111111-1111-1111-1111-111111111104', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 6, status: 'confirmed', table_ids: [tableA4_id], source: 'seed' },
-    { id: 'd1111111-1111-1111-1111-111111111105', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 4, status: 'confirmed', table_ids: [tableA5_id], source: 'seed' },
+    { id: 'd1111111-1111-1111-1111-111111111101', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 2, status: 'confirmed', table_ids: [tableA1_id], source: 'widget' },
+    { id: 'd1111111-1111-1111-1111-111111111102', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 2, status: 'confirmed', table_ids: [tableA2_id], source: 'widget' },
+    { id: 'd1111111-1111-1111-1111-111111111103', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 4, status: 'confirmed', table_ids: [tableA3_id], source: 'widget' },
+    { id: 'd1111111-1111-1111-1111-111111111104', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 6, status: 'confirmed', table_ids: [tableA4_id], source: 'widget' },
+    { id: 'd1111111-1111-1111-1111-111111111105', venue_id: venueA.id, guest_id: guestA1.id, start_time: '2026-08-14T12:00:00.000+02:00', end_time: '2026-08-14T23:00:00.000+02:00', party_size: 4, status: 'confirmed', table_ids: [tableA5_id], source: 'widget' },
   ];
 
   // Tenant B: De Pub

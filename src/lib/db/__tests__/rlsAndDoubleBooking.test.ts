@@ -90,7 +90,6 @@ describe('Real PostgreSQL Auth RLS, Status Sync Trigger & Exclusion Constraint T
 
   // --- SUPABASE AUTH JWT RLS TESTS ---
   it('toont aan dat ECHTE Postgres Supabase Auth JWT RLS cross-tenant reads ALTIJD 0 rijen oplevert', async () => {
-    // Simulate Supabase authenticated user session with JWT app_metadata claim containing client_id = 'flos-deli'
     const jwtClaims = JSON.stringify({
       sub: '91111111-1111-1111-1111-111111111111',
       role: 'authenticated',
@@ -102,17 +101,14 @@ describe('Real PostgreSQL Auth RLS, Status Sync Trigger & Exclusion Constraint T
       SET request.jwt.claims = '${jwtClaims}';
     `);
 
-    // 1. Query clients table -> yields ONLY clientA ('flos-deli')
     const clientRes = await db.query<{ id: string }>('SELECT id FROM clients;');
     expect(clientRes.rows).toHaveLength(1);
     expect(clientRes.rows[0].id).toBe(clientA.id);
 
-    // 2. Query reservations table -> yields ONLY venueA reservations
     const resRes = await db.query<{ venue_id: string }>('SELECT venue_id FROM reservations;');
     expect(resRes.rows.length).toBeGreaterThan(0);
     expect(resRes.rows.every((r) => r.venue_id === venueA.id)).toBe(true);
 
-    // 3. Attempt cross-tenant read for Tenant B's venue in tables table -> yields 0 rows!
     const crossTenantTables = await db.query(
       `SELECT * FROM tables WHERE venue_id = '${venueB.id}';`
     );
@@ -154,8 +150,8 @@ describe('Real PostgreSQL Auth RLS, Status Sync Trigger & Exclusion Constraint T
   // --- DIRECT EXCLUSION CONSTRAINT TEST (BYPASSING RPC) ---
   it('toont aan dat een DIRECTE insert in reservation_tables (die de RPC omzeilt) de NATIVE Postgres exclusion constraint fout veroorzaakt', async () => {
     const tableId = seed.tables[0].id; // Table 1 of Flo's Deli
-    const resId1 = 'd1111111-1111-1111-1111-111111111111';
-    const resId2 = 'd2222222-2222-2222-2222-222222222222';
+    const resId1 = 'd1111111-1111-1111-1111-111111111101';
+    const resId2 = 'd1111111-1111-1111-1111-111111111102';
 
     // Direct INSERT #1 into reservation_tables for Table 1 (18:00 - 19:30 on 2026-08-28)
     await db.query(`
@@ -251,8 +247,6 @@ describe('Real PostgreSQL Auth RLS, Status Sync Trigger & Exclusion Constraint T
     expect(rtAfter.rows[0].status).toBe('cancelled');
 
     // 3. Now insert a NEW reservation for the EXACT SAME table and time range!
-    // Since status is 'cancelled', the WHERE (status NOT IN ('cancelled', 'no_show')) exclusion constraint ignores it,
-    // allowing the table to be booked immediately!
     const newResCall = await db.query(
       'SELECT create_reservation_transactional($1, $2, $3::timestamptz, $4::timestamptz, $5, $6::uuid[], $7, $8, $9)',
       [venueA.id, guestId, startTime, endTime, 2, [tableId], 'widget', null, null]

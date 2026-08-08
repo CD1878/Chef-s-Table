@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/manager/self-check",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

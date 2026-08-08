@@ -190,7 +190,7 @@ export async function processHostInput(
     try {
       const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
       const response = await anthropic.messages.create({
-        model: 'claude-3-5-sonnet-20241022',
+        model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-6',
         max_tokens: 1024,
         system: `Je bent De Host, een assistente voor zaakbeheer van restaurant Flo's Deli. Je helpt de ondernemer met openingstijden, sluitingen, tafelblokkades, pacing, gastcommunicatie en prognoses. Gebruik altijd de geschikte tool in het functieregister.`,
         messages: [{ role: 'user', content: rawInput }],

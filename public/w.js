@@ -30,14 +30,20 @@
     const template = document.createElement('template');
     template.innerHTML = `
       <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
         :host {
-          --primary-color: #d97706;
-          --bg-dark: #09090b;
-          --card-bg: #18181b;
-          --card-border: #27272a;
-          --text-bright: #f4f4f5;
-          --text-muted: #a1a1aa;
-          font-family: system-ui, -apple-system, sans-serif;
+          --host-primary: #C8A24B;
+          --host-primary-hover: #b5903b;
+          --host-bg: #16161A;
+          --host-card-bg: #1C1C21;
+          --host-card-border: rgba(245, 242, 236, 0.08);
+          --host-text: #F5F2EC;
+          --host-text-muted: #9A9893;
+          --host-font-display: 'Playfair Display', Georgia, serif;
+          --host-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+          --host-radius: 8px;
+          font-family: var(--host-font-body);
           box-sizing: border-box;
         }
 
@@ -45,55 +51,58 @@
 
         .widget-fab {
           position: fixed;
-          bottom: 20px;
-          right: 20px;
+          bottom: 24px;
+          right: 24px;
           z-index: 99999;
-          background: var(--primary-color);
-          color: #ffffff;
+          background: var(--host-primary);
+          color: #121215;
           border: none;
-          border-radius: 9999px;
-          padding: 14px 22px;
-          font-size: 15px;
-          font-weight: 600;
+          border-radius: 40px;
+          padding: 14px 24px;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
           cursor: pointer;
-          box-shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.4);
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
           display: flex;
           align-items: center;
-          gap: 8px;
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
+          gap: 10px;
+          transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
           min-height: 48px;
           min-width: 48px;
         }
         .widget-fab:hover {
+          background: var(--host-primary-hover);
           transform: translateY(-2px);
-          box-shadow: 0 14px 30px -5px rgba(217, 119, 6, 0.5);
+          box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
         }
 
         .widget-panel {
           position: fixed;
-          bottom: 80px;
-          right: 20px;
+          bottom: 84px;
+          right: 24px;
           width: 380px;
           max-width: calc(100vw - 32px);
-          height: 580px;
-          max-height: calc(100vh - 100px);
-          background: var(--bg-dark);
-          border: 1px solid var(--card-border);
-          border-radius: 16px;
-          box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+          height: 600px;
+          max-height: calc(100vh - 110px);
+          background: var(--host-bg);
+          border: 1px solid var(--host-card-border);
+          border-radius: 12px;
+          box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
           z-index: 99999;
           display: flex;
           flex-direction: column;
           overflow: hidden;
           opacity: 0;
-          transform: translateY(20px) scale(0.95);
+          transform: translateY(16px);
           pointer-events: none;
-          transition: opacity 0.25s ease, transform 0.25s ease;
+          transition: opacity 200ms ease, transform 200ms ease;
         }
 
         .widget-panel.open {
           opacity: 1;
-          transform: translateY(0) scale(1);
+          transform: translateY(0);
           pointer-events: auto;
         }
 
@@ -110,116 +119,143 @@
         }
 
         .panel-header {
-          padding: 16px 20px;
-          background: var(--card-bg);
-          border-bottom: 1px solid var(--card-border);
+          padding: 20px 24px;
+          background: var(--host-card-bg);
+          border-bottom: 1px solid var(--host-card-border);
           display: flex;
           align-items: center;
           justify-content: space-between;
         }
-        .header-info { display: flex; align-items: center; gap: 10px; }
+        .header-info { display: flex; align-items: center; gap: 12px; }
         .header-avatar {
-          width: 36px; height: 36px; border-radius: 50%; background: var(--primary-color);
-          display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff;
+          width: 38px; height: 38px; border-radius: 50%; background: rgba(200, 162, 75, 0.12);
+          border: 1px solid rgba(200, 162, 75, 0.3);
+          display: flex; align-items: center; justify-content: center;
+          font-family: var(--host-font-display); font-size: 18px; font-weight: 600; color: var(--host-primary);
         }
-        .header-title { font-size: 15px; font-weight: 600; color: var(--text-bright); }
-        .header-status { font-size: 12px; color: #10b981; display: flex; align-items: center; gap: 4px; }
-        .header-status::before { content: ''; width: 6px; height: 6px; background: #10b981; border-radius: 50%; }
+        .header-title {
+          font-family: var(--host-font-display);
+          font-size: 17px;
+          font-weight: 600;
+          color: var(--host-text);
+          letter-spacing: -0.01em;
+        }
+        .header-status {
+          font-size: 11px;
+          color: var(--host-text-muted);
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 2px;
+        }
+        .header-status::before {
+          content: ''; width: 6px; height: 6px; background: #10b981; border-radius: 50%;
+        }
         .close-btn {
-          background: transparent; border: none; color: var(--text-muted); font-size: 20px;
-          cursor: pointer; padding: 4px 8px; min-height: 44px; min-width: 44px;
+          background: transparent; border: none; color: var(--host-text-muted);
+          font-size: 18px; cursor: pointer; padding: 8px; min-height: 44px; min-width: 44px;
+          display: flex; align-items: center; justify-content: center;
+          transition: color 150ms ease;
         }
+        .close-btn:hover { color: var(--host-text); }
 
         .chat-body {
           flex: 1;
-          padding: 16px;
+          padding: 20px;
           overflow-y: auto;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 16px;
         }
 
         .message {
-          max-width: 85%;
-          padding: 12px 16px;
-          border-radius: 14px;
+          max-width: 88%;
+          padding: 14px 18px;
+          border-radius: var(--host-radius);
           font-size: 14px;
-          line-height: 1.5;
+          line-height: 1.55;
           word-break: break-word;
         }
 
         .message.bot {
           align-self: flex-start;
-          background: var(--card-bg);
-          color: var(--text-bright);
-          border-bottom-left-radius: 4px;
-          border: 1px solid var(--card-border);
+          background: var(--host-card-bg);
+          color: var(--host-text);
+          border: 1px solid var(--host-card-border);
         }
 
         .message.user {
           align-self: flex-end;
-          background: var(--primary-color);
-          color: #ffffff;
-          border-bottom-right-radius: 4px;
+          background: rgba(200, 162, 75, 0.15);
+          color: var(--host-text);
+          border: 1px solid rgba(200, 162, 75, 0.3);
         }
 
         .quick-chips {
           display: flex;
           flex-wrap: wrap;
           gap: 8px;
-          margin-top: 8px;
+          margin-top: 12px;
         }
         .chip-btn {
-          background: #27272a;
-          color: var(--text-bright);
-          border: 1px solid #3f3f46;
-          border-radius: 20px;
-          padding: 8px 14px;
+          background: rgba(245, 242, 236, 0.04);
+          color: var(--host-text);
+          border: 1px solid var(--host-card-border);
+          border-radius: var(--host-radius);
+          padding: 10px 16px;
           font-size: 13px;
           font-weight: 500;
           cursor: pointer;
           min-height: 44px;
-          transition: background 0.15s ease, border-color 0.15s ease;
+          transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
         }
         .chip-btn:hover {
-          background: #3f3f46;
-          border-color: var(--primary-color);
+          background: rgba(200, 162, 75, 0.1);
+          border-color: rgba(200, 162, 75, 0.4);
+          color: var(--host-primary);
         }
 
         .chat-footer {
-          padding: 12px 16px;
-          background: var(--card-bg);
-          border-top: 1px solid var(--card-border);
+          padding: 16px 20px;
+          background: var(--host-card-bg);
+          border-top: 1px solid var(--host-card-border);
           display: flex;
-          gap: 8px;
+          gap: 10px;
+          align-items: center;
         }
 
         .chat-input {
           flex: 1;
-          background: #09090b;
-          border: 1px solid #27272a;
-          border-radius: 20px;
-          padding: 10px 16px;
-          color: var(--text-bright);
+          background: var(--host-bg);
+          border: 1px solid var(--host-card-border);
+          border-radius: var(--host-radius);
+          padding: 12px 16px;
+          color: var(--host-text);
           font-size: 14px;
+          font-family: var(--host-font-body);
           outline: none;
+          transition: border-color 150ms ease;
         }
-        .chat-input:focus { border-color: var(--primary-color); }
+        .chat-input:focus { border-color: rgba(200, 162, 75, 0.5); }
 
         .send-btn {
-          background: var(--primary-color);
-          color: #fff;
+          background: var(--host-primary);
+          color: #121215;
           border: none;
-          border-radius: 50%;
-          width: 40px;
-          height: 40px;
+          border-radius: var(--host-radius);
+          width: 44px;
+          height: 44px;
           display: flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
           min-height: 44px;
           min-width: 44px;
+          transition: background 150ms ease;
         }
+        .send-btn:hover { background: var(--host-primary-hover); }
 
         .hp-field {
           display: none !important;
@@ -231,42 +267,49 @@
         .form-step {
           display: flex;
           flex-direction: column;
-          gap: 10px;
-          background: #18181b;
-          padding: 14px;
-          border-radius: 12px;
-          border: 1px solid #27272a;
-          margin-top: 8px;
+          gap: 12px;
+          background: var(--host-bg);
+          padding: 16px;
+          border-radius: var(--host-radius);
+          border: 1px solid var(--host-card-border);
+          margin-top: 10px;
         }
         .form-input {
-          background: #09090b;
-          border: 1px solid #3f3f46;
-          border-radius: 8px;
-          padding: 10px 12px;
-          color: #fff;
-          font-size: 14px;
-        }
-        .form-submit {
-          background: var(--primary-color);
-          color: #fff;
-          border: none;
-          border-radius: 8px;
+          background: var(--host-card-bg);
+          border: 1px solid var(--host-card-border);
+          border-radius: 6px;
           padding: 12px;
-          font-weight: 600;
-          cursor: pointer;
-          min-height: 44px;
+          color: var(--host-text);
+          font-size: 13px;
+          font-family: var(--host-font-body);
+          outline: none;
         }
+        .form-input:focus { border-color: rgba(200, 162, 75, 0.4); }
+        .form-submit {
+          background: var(--host-primary);
+          color: #121215;
+          border: none;
+          border-radius: 6px;
+          padding: 14px;
+          font-weight: 700;
+          font-size: 13px;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          cursor: pointer;
+          min-height: 48px;
+          transition: background 150ms ease;
+        }
+        .form-submit:hover { background: var(--host-primary-hover); }
       </style>
 
       <button class="widget-fab" id="fab-trigger" aria-label="Reserveer een tafel">
-        <span>💬</span>
         <span>Reserveer</span>
       </button>
 
       <div class="widget-panel" id="widget-panel">
         <div class="panel-header">
           <div class="header-info">
-            <div class="header-avatar">H</div>
+            <div class="header-avatar">F</div>
             <div>
               <div class="header-title">Flo's Deli Host</div>
               <div class="header-status">Online</div>
@@ -277,19 +320,21 @@
 
         <div class="chat-body" id="chat-body">
           <div class="message bot">
-            Hoi! Wanneer wil je komen eten?
+            Welkom bij Flo's Deli. Wanneer wilt u komen dineren?
             <div class="quick-chips">
               <button class="chip-btn" data-action="quick_tonight">Vanavond 20:00</button>
               <button class="chip-btn" data-action="quick_weekend">Dit weekend</button>
-              <button class="chip-btn" data-action="quick_custom">Kies zelf</button>
+              <button class="chip-btn" data-action="quick_custom">Kies datum</button>
             </div>
           </div>
         </div>
 
         <div class="chat-footer">
-          <input type="text" class="chat-input" id="user-input" placeholder="bv. Vrijdag om 20:00 met 4..." aria-label="Bericht aan de Host" />
+          <input type="text" class="chat-input" id="user-input" placeholder="Bijv. Vrijdag om 20:00 met 4..." aria-label="Bericht aan de Host" />
           <input type="text" class="hp-field" id="hp-fax" name="fax" tabindex="-1" autocomplete="off" />
-          <button class="send-btn" id="send-trigger" aria-label="Verstuur bericht">➔</button>
+          <button class="send-btn" id="send-trigger" aria-label="Verstuur bericht">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
         </div>
       </div>
     `;
@@ -340,7 +385,6 @@
       appendUserMessage(text);
       inputEl.value = '';
 
-      // If we are currently waiting for party size
       if (state.step === 'awaiting_party_size') {
         const numMatch = text.match(/\b(\d{1,2})\b/);
         if (numMatch) {
@@ -373,10 +417,9 @@
         if (data.area_pref) state.area_pref = data.area_pref;
         if (data.party_size) state.party_size = data.party_size;
 
-        // CHECK IF PARTY SIZE IS MISSING! MUST ASK CLARIFICATION!
         if (!state.party_size) {
           state.step = 'awaiting_party_size';
-          appendBotMessage('Met hoeveel personen kom je eten?', `
+          appendBotMessage('Met hoeveel personen wilt u komen dineren?', `
             <div class="quick-chips">
               <button class="chip-btn" data-party="2" data-action="set_party">2 personen</button>
               <button class="chip-btn" data-party="3" data-action="set_party">3 personen</button>
@@ -389,44 +432,42 @@
 
         fetchAvailability(state.date, state.party_size, state.target_time, state.area_pref);
       } catch {
-        appendBotMessage('Excuses, ik kon je vraag niet verwerken. Probeer het opnieuw.');
+        appendBotMessage('Excuses, de vraag kon niet worden verwerkt. Probeer het opnieuw.');
       }
     };
 
     const fetchAvailability = async (date, partySize, targetTime, areaPref) => {
       const humanDate = formatHumanDate(date);
-      appendBotMessage(`Even kijken naar beschikbaarheid rond <b>${targetTime || '20:00'}</b> voor <b>${partySize} personen</b> op <b>${humanDate}</b>...`);
+      appendBotMessage(`Beschikbaarheid zoeken rond <b>${targetTime || '20:00'}</b> voor <b>${partySize} personen</b> op <b>${humanDate}</b>...`);
 
       try {
         const res = await fetch(`${baseUrl}/api/widget/availability?client_id=${clientId}&date=${date}&party_size=${partySize}&area_pref=${encodeURIComponent(areaPref || '')}`);
         const data = await res.json();
 
         if (!data.is_open) {
-          appendBotMessage(`Helaas, we zijn gesloten op ${humanDate}: ${data.close_reason || ''}. Probeer een andere datum!`);
+          appendBotMessage(`Wij zijn gesloten op ${humanDate}: ${data.close_reason || ''}. Selecteer een andere datum.`);
           return;
         }
 
         const availableSlots = data.available_slots.filter(s => s.available);
 
         if (availableSlots.length === 0) {
-          appendBotMessage(`Om ${targetTime || '20:00'} zitten we helaas vol op ${humanDate}.`, `
-            <div style="margin-top: 6px;"><b>Hier zijn alternatieven:</b></div>
+          appendBotMessage(`Om ${targetTime || '20:00'} zijn wij volgeboekt op ${humanDate}.`, `
+            <div style="margin-top: 8px; font-size: 13px; color: var(--host-text-muted);">Alternatieve opties:</div>
             <div class="quick-chips">
-              <button class="chip-btn" data-action="quick_weekend">📅 Ander weekend</button>
-              <button class="chip-btn" data-action="join_waitlist">⏳ Op de wachtlijst inschrijven</button>
+              <button class="chip-btn" data-action="quick_weekend">Ander weekend</button>
+              <button class="chip-btn" data-action="join_waitlist">Wachtlijst inschrijving</button>
             </div>
           `);
           return;
         }
 
-        // FILTER & SORT SLOTS CENTERED AROUND TARGET TIME (within +/- 90 minutes)
-        let targetMinutes = 20 * 60; // default 20:00
+        let targetMinutes = 20 * 60;
         if (targetTime && targetTime.includes(':')) {
           const parts = targetTime.split(':');
           targetMinutes = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
         }
 
-        // Sort slots by closeness to targetTime
         const sortedSlots = [...availableSlots].sort((a, b) => {
           const aTime = a.start_time.substring(11, 16).split(':');
           const bTime = b.start_time.substring(11, 16).split(':');
@@ -436,7 +477,6 @@
           return Math.abs(aMins - targetMinutes) - Math.abs(bMins - targetMinutes);
         });
 
-        // Filter slots within +/- 120 minutes of target time
         const nearbySlots = sortedSlots.filter(s => {
           const sTime = s.start_time.substring(11, 16).split(':');
           const sMins = parseInt(sTime[0], 10) * 60 + parseInt(sTime[1], 10);
@@ -450,7 +490,7 @@
           return `<button class="chip-btn" data-time="${timeStr}" data-action="select_slot">${timeStr}</button>`;
         }).join('');
 
-        appendBotMessage(`Er is plek op <b>${humanDate}</b>! Beschikbare tijden rond <b>${targetTime || '20:00'}</b>:`, `<div class="quick-chips">${slotsHtml}</div>`);
+        appendBotMessage(`Beschikbare tijden op <b>${humanDate}</b> rond <b>${targetTime || '20:00'}</b>:`, `<div class="quick-chips">${slotsHtml}</div>`);
       } catch {
         appendBotMessage('Fout bij het ophalen van beschikbaarheid.');
       }
@@ -459,12 +499,12 @@
     const renderContactForm = (slotTime) => {
       state.target_time = slotTime;
       const humanDate = formatHumanDate(state.date);
-      appendBotMessage(`Top! Je gekozen tijd is <b>${slotTime}</b> op <b>${humanDate}</b> met <b>${state.party_size} personen</b>. Vul je gegevens in:`, `
+      appendBotMessage(`Gekozen tijdstip: <b>${slotTime}</b> op <b>${humanDate}</b> voor <b>${state.party_size} personen</b>. Vul de contactgegevens in:`, `
         <div class="form-step">
-          <input type="text" class="form-input" id="guest-name" placeholder="Je volle naam" required />
-          <input type="email" class="form-input" id="guest-email" placeholder="Je e-mailadres" required />
-          <input type="tel" class="form-input" id="guest-phone" placeholder="Je telefoonnummer" required />
-          <input type="text" class="form-input" id="guest-notes" placeholder="Opmerking (bv. allergie, terras)" />
+          <input type="text" class="form-input" id="guest-name" placeholder="Volledige naam" required />
+          <input type="email" class="form-input" id="guest-email" placeholder="E-mailadres" required />
+          <input type="tel" class="form-input" id="guest-phone" placeholder="Telefoonnummer" required />
+          <input type="text" class="form-input" id="guest-notes" placeholder="Opmerkingen (bijv. allergieën)" />
           <button class="form-submit" id="confirm-booking-btn">Reservering Bevestigen</button>
         </div>
       `);
@@ -506,10 +546,10 @@
               const cleanName = result.guest_name || nameVal;
 
               let emailNotice = result.email_sent
-                ? `Er is een bevestigingsmail gestuurd naar <b>${result.email_sent_to}</b>.`
+                ? `De bevestigingsmail is verstuurd naar <b>${result.email_sent_to}</b>.`
                 : `Je reservering staat vast. De bevestigingsmail volgt zo snel mogelijk.`;
 
-              appendBotMessage(`🎉 <b>Bedankt ${cleanName}!</b><br><br>Je reservering bij Flo's Deli staat vast op <b>${dateStr} om ${state.target_time}</b>.<br><br>${emailNotice}<br><br>Tot snel!`);
+              appendBotMessage(`Je tafel staat vast voor <b>${cleanName}</b> op <b>${dateStr} om ${state.target_time}</b>.<br><br>${emailNotice}`);
             }
           } catch {
             appendBotMessage('Fout bij het bevestigen. Probeer opnieuw.');
@@ -544,13 +584,13 @@
         const timeStr = target.getAttribute('data-time');
         renderContactForm(timeStr);
       } else if (action === 'join_waitlist') {
-        appendUserMessage('Ik wil op de wachtlijst');
+        appendUserMessage('Inschrijven op de wachtlijst');
         const humanDate = formatHumanDate(state.date);
-        appendBotMessage(`Vul je gegevens in voor de wachtlijst op <b>${humanDate}</b>:`, `
+        appendBotMessage(`Vul de gegevens in voor de wachtlijst op <b>${humanDate}</b>:`, `
           <div class="form-step">
-            <input type="text" class="form-input" id="wl-name" placeholder="Je volle naam" required />
-            <input type="email" class="form-input" id="wl-email" placeholder="Je e-mailadres" required />
-            <input type="tel" class="form-input" id="wl-phone" placeholder="Je telefoonnummer" required />
+            <input type="text" class="form-input" id="wl-name" placeholder="Volledige naam" required />
+            <input type="email" class="form-input" id="wl-email" placeholder="E-mailadres" required />
+            <input type="tel" class="form-input" id="wl-phone" placeholder="Telefoonnummer" required />
             <button class="form-submit" id="confirm-wl-btn">Wachtlijst Inschrijving Bevestigen</button>
           </div>
         `);
@@ -582,7 +622,7 @@
               });
               const wlResult = await res.json();
               if (wlResult.success) {
-                appendBotMessage(`⏳ <b>Bedankt ${wlName}!</b> Je bent ingeschreven op de wachtlijst voor <b>${humanDate}</b>. We sturen een bericht zodra er een tafel vrijkomt!`);
+                appendBotMessage(`U staat ingeschreven op de wachtlijst voor <b>${humanDate}</b>. Er wordt contact opgenomen zodra er een tafel beschikbaar komt.`);
               }
             } catch {
               appendBotMessage('Fout bij inschrijven op de wachtlijst.');

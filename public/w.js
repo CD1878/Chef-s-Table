@@ -279,7 +279,7 @@
           <div class="message bot">
             Hoi! Wanneer wil je komen eten?
             <div class="quick-chips">
-              <button class="chip-btn" data-action="quick_tonight">Vanavond</button>
+              <button class="chip-btn" data-action="quick_tonight">Vanavond 20:00</button>
               <button class="chip-btn" data-action="quick_weekend">Dit weekend</button>
               <button class="chip-btn" data-action="quick_custom">Kies zelf</button>
             </div>
@@ -287,7 +287,7 @@
         </div>
 
         <div class="chat-footer">
-          <input type="text" class="chat-input" id="user-input" placeholder="bv. Vrijdag met 4 buiten..." aria-label="Bericht aan de Host" />
+          <input type="text" class="chat-input" id="user-input" placeholder="bv. Vrijdag om 20:00 met 4..." aria-label="Bericht aan de Host" />
           <input type="text" class="hp-field" id="hp-fax" name="fax" tabindex="-1" autocomplete="off" />
           <button class="send-btn" id="send-trigger" aria-label="Verstuur bericht">➔</button>
         </div>
@@ -304,7 +304,16 @@
     const chatBody = shadowRoot.getElementById('chat-body');
     const hpFax = shadowRoot.getElementById('hp-fax');
 
-    let state = { step: 'intent', date: '', time: '', party_size: 2, area_pref: '', guest_name: '', guest_email: '', guest_phone: '' };
+    let state = {
+      step: 'intent',
+      date: '',
+      target_time: '',
+      party_size: undefined,
+      area_pref: '',
+      guest_name: '',
+      guest_email: '',
+      guest_phone: ''
+    };
 
     const togglePanel = () => panel.classList.toggle('open');
     fab.addEventListener('click', togglePanel);
@@ -331,6 +340,17 @@
       appendUserMessage(text);
       inputEl.value = '';
 
+      // If we are currently waiting for party size
+      if (state.step === 'awaiting_party_size') {
+        const numMatch = text.match(/\b(\d{1,2})\b/);
+        if (numMatch) {
+          state.party_size = parseInt(numMatch[1], 10);
+          state.step = 'intent';
+          fetchAvailability(state.date, state.party_size, state.target_time, state.area_pref);
+          return;
+        }
+      }
+
       try {
         const res = await fetch(`${baseUrl}/api/widget/parse-intent`, {
           method: 'POST',
@@ -349,18 +369,33 @@
         }
 
         state.date = data.date || new Date().toISOString().substring(0, 10);
-        state.party_size = data.party_size || 2;
+        state.target_time = data.time || '20:00';
         if (data.area_pref) state.area_pref = data.area_pref;
+        if (data.party_size) state.party_size = data.party_size;
 
-        fetchAvailability(state.date, state.party_size, state.area_pref);
+        // CHECK IF PARTY SIZE IS MISSING! MUST ASK CLARIFICATION!
+        if (!state.party_size) {
+          state.step = 'awaiting_party_size';
+          appendBotMessage('Met hoeveel personen kom je eten?', `
+            <div class="quick-chips">
+              <button class="chip-btn" data-party="2" data-action="set_party">2 personen</button>
+              <button class="chip-btn" data-party="3" data-action="set_party">3 personen</button>
+              <button class="chip-btn" data-party="4" data-action="set_party">4 personen</button>
+              <button class="chip-btn" data-party="6" data-action="set_party">6 personen</button>
+            </div>
+          `);
+          return;
+        }
+
+        fetchAvailability(state.date, state.party_size, state.target_time, state.area_pref);
       } catch {
         appendBotMessage('Excuses, ik kon je vraag niet verwerken. Probeer het opnieuw.');
       }
     };
 
-    const fetchAvailability = async (date, partySize, areaPref) => {
+    const fetchAvailability = async (date, partySize, targetTime, areaPref) => {
       const humanDate = formatHumanDate(date);
-      appendBotMessage(`Even kijken naar beschikbaarheid voor <b>${partySize} personen</b> op <b>${humanDate}</b>...`);
+      appendBotMessage(`Even kijken naar beschikbaarheid rond <b>${targetTime || '20:00'}</b> voor <b>${partySize} personen</b> op <b>${humanDate}</b>...`);
 
       try {
         const res = await fetch(`${baseUrl}/api/widget/availability?client_id=${clientId}&date=${date}&party_size=${partySize}&area_pref=${encodeURIComponent(areaPref || '')}`);
@@ -374,7 +409,7 @@
         const availableSlots = data.available_slots.filter(s => s.available);
 
         if (availableSlots.length === 0) {
-          appendBotMessage(`Om ${state.time || 'het gewenste tijdstip'} zitten we helaas vol op ${humanDate}.`, `
+          appendBotMessage(`Om ${targetTime || '20:00'} zitten we helaas vol op ${humanDate}.`, `
             <div style="margin-top: 6px;"><b>Hier zijn alternatieven:</b></div>
             <div class="quick-chips">
               <button class="chip-btn" data-action="quick_weekend">📅 Ander weekend</button>
@@ -384,19 +419,45 @@
           return;
         }
 
-        const slotsHtml = availableSlots.slice(0, 4).map(s => {
+        // FILTER & SORT SLOTS CENTERED AROUND TARGET TIME (within +/- 90 minutes)
+        let targetMinutes = 20 * 60; // default 20:00
+        if (targetTime && targetTime.includes(':')) {
+          const parts = targetTime.split(':');
+          targetMinutes = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+        }
+
+        // Sort slots by closeness to targetTime
+        const sortedSlots = [...availableSlots].sort((a, b) => {
+          const aTime = a.start_time.substring(11, 16).split(':');
+          const bTime = b.start_time.substring(11, 16).split(':');
+          const aMins = parseInt(aTime[0], 10) * 60 + parseInt(aTime[1], 10);
+          const bMins = parseInt(bTime[0], 10) * 60 + parseInt(bTime[1], 10);
+
+          return Math.abs(aMins - targetMinutes) - Math.abs(bMins - targetMinutes);
+        });
+
+        // Filter slots within +/- 120 minutes of target time
+        const nearbySlots = sortedSlots.filter(s => {
+          const sTime = s.start_time.substring(11, 16).split(':');
+          const sMins = parseInt(sTime[0], 10) * 60 + parseInt(sTime[1], 10);
+          return Math.abs(sMins - targetMinutes) <= 120;
+        });
+
+        const displaySlots = (nearbySlots.length > 0 ? nearbySlots : sortedSlots).slice(0, 4).sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+        const slotsHtml = displaySlots.map(s => {
           const timeStr = s.start_time.substring(11, 16);
           return `<button class="chip-btn" data-time="${timeStr}" data-action="select_slot">${timeStr}</button>`;
         }).join('');
 
-        appendBotMessage(`Er is plek op <b>${humanDate}</b>! Kies je gewenste tijd:`, `<div class="quick-chips">${slotsHtml}</div>`);
+        appendBotMessage(`Er is plek op <b>${humanDate}</b>! Beschikbare tijden rond <b>${targetTime || '20:00'}</b>:`, `<div class="quick-chips">${slotsHtml}</div>`);
       } catch {
         appendBotMessage('Fout bij het ophalen van beschikbaarheid.');
       }
     };
 
     const renderContactForm = (slotTime) => {
-      state.time = slotTime;
+      state.target_time = slotTime;
       const humanDate = formatHumanDate(state.date);
       appendBotMessage(`Top! Je gekozen tijd is <b>${slotTime}</b> op <b>${humanDate}</b> met <b>${state.party_size} personen</b>. Vul je gegevens in:`, `
         <div class="form-step">
@@ -431,7 +492,7 @@
                 guest_email: emailVal,
                 guest_phone: phoneVal,
                 date: state.date,
-                start_time: state.time,
+                start_time: state.target_time,
                 party_size: state.party_size,
                 area_pref: state.area_pref,
                 notes_guest: notesVal,
@@ -448,7 +509,7 @@
                 ? `Er is een bevestigingsmail gestuurd naar <b>${result.email_sent_to}</b>.`
                 : `Je reservering staat vast. De bevestigingsmail volgt zo snel mogelijk.`;
 
-              appendBotMessage(`🎉 <b>Bedankt ${cleanName}!</b><br><br>Je reservering bij Flo's Deli staat vast op <b>${dateStr} om ${state.time}</b>.<br><br>${emailNotice}<br><br>Tot snel!`);
+              appendBotMessage(`🎉 <b>Bedankt ${cleanName}!</b><br><br>Je reservering bij Flo's Deli staat vast op <b>${dateStr} om ${state.target_time}</b>.<br><br>${emailNotice}<br><br>Tot snel!`);
             }
           } catch {
             appendBotMessage('Fout bij het bevestigen. Probeer opnieuw.');
@@ -468,12 +529,17 @@
 
       const action = target.getAttribute('data-action');
       if (action === 'quick_tonight') {
-        appendUserMessage('Vanavond met 2 personen');
-        state.date = new Date().toISOString().substring(0, 10);
-        fetchAvailability(state.date, 2);
+        appendUserMessage('Vanavond 20:00');
+        handleUserInput('vanavondn 20:00');
       } else if (action === 'quick_weekend') {
         appendUserMessage('Dit weekend met 4 personen');
-        handleUserInput('vrijdag met 4');
+        handleUserInput('vrijdag 20:00 met 4');
+      } else if (action === 'set_party') {
+        const num = parseInt(target.getAttribute('data-party'), 10);
+        appendUserMessage(`${num} personen`);
+        state.party_size = num;
+        state.step = 'intent';
+        fetchAvailability(state.date, state.party_size, state.target_time, state.area_pref);
       } else if (action === 'select_slot') {
         const timeStr = target.getAttribute('data-time');
         renderContactForm(timeStr);
@@ -510,7 +576,7 @@
                   guest_email: wlEmail,
                   guest_phone: wlPhone,
                   date: state.date,
-                  party_size: state.party_size,
+                  party_size: state.party_size || 2,
                   fax: hpFax.value,
                 }),
               });

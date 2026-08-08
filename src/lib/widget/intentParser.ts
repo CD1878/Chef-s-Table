@@ -3,18 +3,19 @@ import { DateTime } from 'luxon';
 export interface ParsedIntent {
   intent_type: 'reserve' | 'house_question' | 'cancel' | 'unknown';
   date?: string; // 'YYYY-MM-DD'
-  time?: string; // 'HH:mm'
-  party_size?: number;
+  time?: string; // 'HH:mm' target time requested by guest
+  party_size?: number; // undefined if guest did NOT specify party size!
   area_pref?: string; // 'Terras', 'Binnen'
   language: 'nl' | 'en';
   question_type?: 'parking' | 'allergies' | 'high_chairs' | 'groups';
   answer_text?: string;
   suggested_chips?: Array<{ label: string; action: string }>;
+  missing_fields?: Array<'party_size' | 'time' | 'date'>;
 }
 
 /**
- * Natural language intent parser for the guest widget.
- * Converts freeform guest speech/text into structured booking parameters or answers venue questions.
+ * Structural natural language intent parser for the guest widget.
+ * NEVER assumes or invents party_size when omitted in guest input.
  */
 export function parseGuestIntent(
   rawInput: string,
@@ -25,7 +26,7 @@ export function parseGuestIntent(
   const now = DateTime.now().setZone(zone);
 
   // 1. Detect language (English vs Dutch)
-  const isEnglish = /\b(table|tonight|tomorrow|friday|saturday|sunday|people|persons|for|park|parking|allergy)\b/i.test(text);
+  const isEnglish = /\b(table|tonight|tomorrow|friday|saturday|sunday|people|persons|for|park|parking|allergy|lunch)\b/i.test(text);
   const lang: 'nl' | 'en' = isEnglish ? 'en' : 'nl';
 
   // 2. House Knowledge Questions
@@ -53,30 +54,80 @@ export function parseGuestIntent(
     };
   }
 
-  // 3. Extract Party Size (Match explicit keywords or 'met N')
+  // 3. Extract Party Size (ONLY when explicitly stated by guest!)
   let party_size: number | undefined;
-  const partyMatchWithKeyword = text.match(/\b(\d{1,2})\s*(man|personen|persoon|mensen|pax|people|persons)\b/);
-  const partyMatchWithMet = text.match(/\bmet\s*(\d{1,2})\b/);
 
-  if (partyMatchWithKeyword) {
-    party_size = parseInt(partyMatchWithKeyword[1], 10);
-  } else if (partyMatchWithMet) {
-    party_size = parseInt(partyMatchWithMet[1], 10);
-  } else if (text.includes('twee') || text.includes('two')) {
+  const partyWithKeyword = text.match(/\b(\d{1,2})\s*(persoon|personen|pers|man|mensen|pax|people|persons|p)\b/);
+  const partyWithMet = text.match(/\bmet\s*(\d{1,2})\b/);
+  const partyWithVoor = text.match(/\b(voor|for)\s*(\d{1,2})\b/);
+
+  if (partyWithKeyword) {
+    party_size = parseInt(partyWithKeyword[1], 10);
+  } else if (partyWithMet) {
+    party_size = parseInt(partyWithMet[1], 10);
+  } else if (partyWithVoor) {
+    party_size = parseInt(partyWithVoor[2], 10);
+  } else if (text.includes('tweeën') || text.includes('twee') || text.includes('two')) {
     party_size = 2;
-  } else if (text.includes('drie') || text.includes('three')) {
+  } else if (text.includes('drieën') || text.includes('drie') || text.includes('three')) {
     party_size = 3;
-  } else if (text.includes('vier') || text.includes('four')) {
+  } else if (text.includes('vieren') || text.includes('vier') || text.includes('four')) {
     party_size = 4;
   }
 
-  // 4. Extract Date
+  if (party_size !== undefined && (party_size <= 0 || party_size > 30)) {
+    party_size = undefined;
+  }
+
+  // 4. Extract Target Time (e.g. "20:00", "8 uur", "rond 8", "8pm", "half 8")
+  let targetTime: string | undefined;
+
+  const timeExactMatch = text.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+  const timePmMatch = text.match(/\b(\d{1,2})\s*pm\b/);
+  const timeHalfMatch = text.match(/\bhalf\s*(\d{1,2})\b/);
+  const timeUurMatch = text.match(/\b(\d{1,2})\s*(uur|u|o'clock)\b/);
+  const timeRondMatch = text.match(/\b(rond|om|at|omstreeks)\s*(\d{1,2})\b/);
+
+  const isEveningKeyword = text.includes('vanavond') || text.includes('vanavondn') || text.includes('vrijdagavond') || text.includes('zaterdagavond') || text.includes('zondagavond') || text.includes('tonight') || text.includes("'s avonds");
+
+  if (timeExactMatch) {
+    const hour = timeExactMatch[1].padStart(2, '0');
+    const min = timeExactMatch[2];
+    targetTime = `${hour}:${min}`;
+  } else if (timePmMatch) {
+    const hour = (parseInt(timePmMatch[1], 10) + 12).toString().padStart(2, '0');
+    targetTime = `${hour}:00`;
+  } else if (timeHalfMatch) {
+    const h = parseInt(timeHalfMatch[1], 10);
+    const finalHour = h < 12 ? (h - 1 + 12).toString().padStart(2, '0') : (h - 1).toString().padStart(2, '0');
+    targetTime = `${finalHour}:30`;
+  } else if (timeUurMatch) {
+    const h = parseInt(timeUurMatch[1], 10);
+    if (h >= 11 && h <= 23) {
+      targetTime = `${h.toString().padStart(2, '0')}:00`;
+    } else if (h >= 1 && h <= 10) {
+      targetTime = `${(h + 12).toString().padStart(2, '0')}:00`;
+    }
+  } else if (timeRondMatch) {
+    const h = parseInt(timeRondMatch[2], 10);
+    if (h >= 11 && h <= 23) {
+      targetTime = `${h.toString().padStart(2, '0')}:00`;
+    } else if (h >= 1 && h <= 10) {
+      targetTime = `${(h + 12).toString().padStart(2, '0')}:00`;
+    }
+  } else if (text.includes('lunch')) {
+    targetTime = '12:30';
+  } else if (isEveningKeyword) {
+    targetTime = '20:00';
+  }
+
+  // 5. Extract Date
   let targetDate = now;
   if (text.includes('morgen') || text.includes('tomorrow')) {
     targetDate = now.plus({ days: 1 });
   } else if (text.includes('vrijdag') || text.includes('friday')) {
     let daysToAdd = (5 - now.weekday + 7) % 7;
-    if (daysToAdd === 0) daysToAdd = 7; // Next Friday
+    if (daysToAdd === 0) daysToAdd = 7;
     targetDate = now.plus({ days: daysToAdd });
   } else if (text.includes('zaterdag') || text.includes('saturday')) {
     let daysToAdd = (6 - now.weekday + 7) % 7;
@@ -88,24 +139,6 @@ export function parseGuestIntent(
     targetDate = now.plus({ days: daysToAdd });
   }
 
-  // 5. Extract Time
-  let timeStr: string | undefined;
-  const timeMatch = text.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/) || text.match(/\b(rond|om|at)?\s*(\d{1,2})\s*(uur|u|o'clock)?\b/);
-  if (timeMatch) {
-    if (timeMatch[2] && timeMatch[2].length === 2 && parseInt(timeMatch[1], 10) <= 23) {
-      // e.g. 19:30 or 19.30
-      timeStr = `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}`;
-    } else {
-      const hour = parseInt(timeMatch[2] || timeMatch[1], 10);
-      if (hour >= 11 && hour <= 23) {
-        timeStr = `${hour.toString().padStart(2, '0')}:00`;
-      } else if (hour >= 1 && hour <= 10) {
-        // e.g. 7 uur -> 19:00
-        timeStr = `${(hour + 12).toString().padStart(2, '0')}:00`;
-      }
-    }
-  }
-
   // 6. Extract Area Preference
   let area_pref: string | undefined;
   if (text.includes('buiten') || text.includes('terras') || text.includes('outside')) {
@@ -114,12 +147,17 @@ export function parseGuestIntent(
     area_pref = 'Binnen';
   }
 
+  // 7. Track Missing Fields
+  const missing_fields: Array<'party_size' | 'time' | 'date'> = [];
+  if (party_size === undefined) missing_fields.push('party_size');
+
   return {
     intent_type: 'reserve',
     date: targetDate.toFormat('yyyy-MM-dd'),
-    time: timeStr,
-    party_size: party_size || 2,
+    time: targetTime,
+    party_size,
     area_pref,
     language: lang,
+    missing_fields: missing_fields.length > 0 ? missing_fields : undefined,
   };
 }

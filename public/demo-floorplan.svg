@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <rect width="400" height="300" rx="12" fill="#1E2247"/>
+  <text x="200" y="36" font-family="'Poppins', sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">FLO'S DELI — PLATTEGROND</text>
+  
+  <!-- Area 1: Binnen -->
+  <rect x="30" y="60" width="160" height="210" rx="8" fill="#151833" stroke="#C8A24B" stroke-width="1.5"/>
+  <text x="110" y="85" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#C8A24B" text-anchor="middle">HOOFDZAAL (BINNEN)</text>
+  <rect x="50" y="100" width="40" height="40" rx="4" fill="#C8A24B"/>
+  <text x="70" y="125" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#1E2247" text-anchor="middle">T1</text>
+  <rect x="130" y="100" width="40" height="40" rx="4" fill="#C8A24B"/>
+  <text x="150" y="125" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#1E2247" text-anchor="middle">T2</text>
+  <rect x="50" y="180" width="40" height="40" rx="4" fill="#C8A24B"/>
+  <text x="70" y="205" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#1E2247" text-anchor="middle">T3</text>
+  <rect x="130" y="180" width="40" height="40" rx="4" fill="#C8A24B"/>
+  <text x="150" y="205" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#1E2247" text-anchor="middle">T4</text>
+
+  <!-- Area 2: Terras -->
+  <rect x="210" y="60" width="160" height="210" rx="8" fill="#151833" stroke="#E8EAF1" stroke-width="1.5"/>
+  <text x="290" y="85" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">TERRAS (BUITEN)</text>
+  <circle cx="250" cy="120" r="22" fill="#E8EAF1"/>
+  <text x="250" y="125" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#1E2247" text-anchor="middle">TT1</text>
+  <circle cx="330" cy="120" r="22" fill="#E8EAF1"/>
+  <text x="330" y="125" font-family="'Poppins', sans-serif" font-size="12" font-weight="700" fill="#1E2247" text-anchor="middle">TT2</text>
+</svg>

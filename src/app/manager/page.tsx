@@ -3,9 +3,10 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { sortReservationsChronologically, ReservationItem } from '@/lib/manager/managerUtils';
+import { generateProactiveCards, ProactiveCard } from '@/lib/manager/proactiveCards';
 
 export default function ManagerDashboard() {
-  const [serviceMode, setServiceMode] = useState(false); // Light theme default, Navy dark theme in Servicemodus
+  const [serviceMode, setServiceMode] = useState(false);
   const [reservations, setReservations] = useState<ReservationItem[]>([
     {
       id: 'd1111111-1111-1111-1111-111111111101',
@@ -58,10 +59,27 @@ export default function ManagerDashboard() {
   const [walkInArea, setWalkInArea] = useState<'Binnen' | 'Terras'>('Binnen');
   const [, setLoading] = useState(false);
 
+  // Proactive Cards state
+  const [activeCards, setActiveCards] = useState<ProactiveCard[]>(() =>
+    generateProactiveCards({
+      occupancy_rate: 0.25, // Triggers Stille Avond card
+      high_risk_reservation: { guest_name: 'Sanne Jansen', party_size: 4, start_time: '19:00' },
+      cancelled_reservation: { date_human: 'Vanavond', party_size: 2, table_name: 'Terras T1' },
+      waitlist_top_guest: { guest_name: 'Klaas Visser', party_size: 2, phone: '0655443322' },
+    })
+  );
+
+  const handleExecuteCard = (cardId: string) => {
+    setActiveCards(prev => prev.filter(c => c.id !== cardId));
+    alert('Actie van proactieve kaart succesvol uitgevoerd!');
+  };
+
+  const handleDismissCard = (cardId: string) => {
+    setActiveCards(prev => prev.filter(c => c.id !== cardId));
+  };
+
   // Strict chronological sorting
   const sortedReservations = sortReservationsChronologically(reservations);
-
-  // Find next upcoming confirmed reservation
   const nextArrivalId = sortedReservations.find(r => r.status === 'confirmed')?.id;
 
   const countArrived = reservations.filter(r => r.status === 'arrived').length;
@@ -130,10 +148,10 @@ export default function ManagerDashboard() {
   const borderColor = serviceMode ? 'rgba(255, 255, 255, 0.1)' : '#E8EAF1';
 
   return (
-    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 16px', fontFamily: "'Poppins', system-ui, sans-serif", maxWidth: '440px', margin: '0 auto', transition: 'background 200ms ease' }}>
+    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 16px', fontFamily: "'Poppins', system-ui, sans-serif", maxWidth: '440px', margin: '0 auto' }}>
       
-      {/* Top Header - Chef Digital Brand Logo & Servicemodus Toggle */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: cardBg, padding: '16px 20px', borderRadius: '12px', border: `1px solid ${borderColor}`, boxShadow: serviceMode ? 'none' : '0 4px 12px rgba(30, 34, 71, 0.05)' }}>
+      {/* Top Header - Chef Digital Brand Logo & Walk-In */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: cardBg, padding: '16px 20px', borderRadius: '12px', border: `1px solid ${borderColor}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '36px', width: 'auto' }} />
           <div>
@@ -144,21 +162,35 @@ export default function ManagerDashboard() {
           </div>
         </div>
         
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-          <button
-            id="open-walkin-btn"
-            onClick={() => setShowWalkInModal(true)}
-            style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
-          >
-            + Walk-In
-          </button>
-        </div>
+        <button
+          id="open-walkin-btn"
+          onClick={() => setShowWalkInModal(true)}
+          style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+        >
+          + Walk-In
+        </button>
       </header>
 
-      {/* Servicemodus Theme Toggle Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: cardBg, padding: '10px 16px', borderRadius: '8px', border: `1px solid ${borderColor}` }}>
+      {/* Quick Access Bar for Fase 4 Features */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '6px', marginBottom: '16px' }}>
+        <Link href="/manager/briefing" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
+          Briefing
+        </Link>
+        <Link href="/manager/host-chat" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
+          De Host
+        </Link>
+        <Link href="/manager/onboarding" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
+          Onboarding
+        </Link>
+        <Link href="/manager/self-check" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
+          Self-Check
+        </Link>
+      </div>
+
+      {/* Servicemodus Toggle */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', background: cardBg, padding: '10px 16px', borderRadius: '8px', border: `1px solid ${borderColor}` }}>
         <span style={{ fontSize: '12px', fontWeight: 600, color: textMain }}>
-          {serviceMode ? 'Servicemodus (Donker Navy)' : 'Standaard Thema (Licht)'}
+          {serviceMode ? 'Servicemodus (Donker)' : 'Standaard Thema (Licht)'}
         </span>
         <button
           onClick={() => setServiceMode(!serviceMode)}
@@ -168,16 +200,56 @@ export default function ManagerDashboard() {
         </button>
       </div>
 
-      {/* Navigation Link to De Host Assistente Chat */}
-      <div style={{ marginBottom: '20px' }}>
-        <Link
-          href="/manager/host-chat"
-          id="open-host-chat-btn"
-          style={{ display: 'block', textDecoration: 'none', background: serviceMode ? '#151833' : '#1E2247', border: '1px solid #C8A24B', color: '#C8A24B', borderRadius: '8px', padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}
-        >
-          De Host Assistente Chat →
-        </Link>
-      </div>
+      {/* PROACTIEVE KAARTEN STACK (CHAPTER 7 - MAX 3 CARDS) */}
+      {activeCards.length > 0 && (
+        <div style={{ marginBottom: '24px' }}>
+          <h2 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '12px', color: textMain, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>Proactieve Advieskaarten</span>
+            <span style={{ fontSize: '11px', color: textMuted, fontWeight: 500 }}>({activeCards.length} van max 3)</span>
+          </h2>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {activeCards.map(card => (
+              <div
+                key={card.id}
+                style={{
+                  background: cardBg,
+                  border: '2px solid #C8A24B',
+                  borderRadius: '12px',
+                  padding: '16px',
+                  boxShadow: serviceMode ? 'none' : '0 4px 14px rgba(30, 34, 71, 0.06)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <span style={{ background: '#FBF4E6', color: '#1E2247', fontSize: '9px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', letterSpacing: '0.1em' }}>
+                    {card.badge_label}
+                  </span>
+                  <span style={{ fontSize: '10px', color: textMuted }}>Verloopt over 12u</span>
+                </div>
+
+                <h3 style={{ fontSize: '15px', fontWeight: 700, color: textMain, margin: '0 0 4px 0' }}>{card.title}</h3>
+                <p style={{ fontSize: '12px', fontWeight: 600, color: '#C8A24B', margin: '0 0 8px 0' }}>{card.subtitle}</p>
+                <p style={{ fontSize: '12px', color: textMuted, margin: '0 0 12px 0', lineHeight: 1.5 }}>{card.description}</p>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button
+                    onClick={() => handleExecuteCard(card.id)}
+                    style={{ flex: 1, background: '#1E2247', color: '#FFFFFF', border: 'none', borderRadius: '6px', padding: '10px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+                  >
+                    BEVESTIGEN
+                  </button>
+                  <button
+                    onClick={() => handleDismissCard(card.id)}
+                    style={{ flex: 1, background: 'transparent', border: `1px solid ${borderColor}`, color: textMuted, borderRadius: '6px', padding: '10px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
+                  >
+                    AFWIJZEN
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Live Stats Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '24px' }}>
@@ -196,7 +268,7 @@ export default function ManagerDashboard() {
       </div>
 
       {/* Chronological Timeline */}
-      <h2 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '14px', color: textMain }}>
+      <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px', color: textMain }}>
         Tijdlijn Vandaag
       </h2>
 
@@ -219,7 +291,6 @@ export default function ManagerDashboard() {
                 position: 'relative',
               }}
             >
-              {/* Typographic Label Badge for Next Arrival (NO EMOJIS) */}
               {isNextArrival && (
                 <div style={{ position: 'absolute', top: '-10px', right: '14px', background: '#FBF4E6', color: '#1E2247', border: '1px solid #C8A24B', fontSize: '9px', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   VOLGENDE AANKOMST

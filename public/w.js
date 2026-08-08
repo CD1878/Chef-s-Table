@@ -6,6 +6,22 @@
   const clientId = scriptTag ? scriptTag.getAttribute('data-client') || 'flos-deli' : 'flos-deli';
   const baseUrl = scriptTag ? new URL(scriptTag.src).origin : 'http://localhost:3000';
 
+  // Helper for human-readable Dutch date formatting
+  function formatHumanDate(dateStr) {
+    if (!dateStr || !dateStr.includes('-')) return dateStr;
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const year = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    const d = new Date(year, month, day);
+
+    const weekdays = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
+    const months = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+
+    return `${weekdays[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`;
+  }
+
   // Create container element
   const hostContainer = document.createElement('div');
   hostContainer.id = 'the-host-widget-root';
@@ -374,14 +390,15 @@
   };
 
   const fetchAvailability = async (date, partySize, areaPref) => {
-    appendBotMessage(`Even kijken naar beschikbaarheid voor <b>${partySize} personen</b> op <b>${date}</b>...`);
+    const humanDate = formatHumanDate(date);
+    appendBotMessage(`Even kijken naar beschikbaarheid voor <b>${partySize} personen</b> op <b>${humanDate}</b>...`);
 
     try {
       const res = await fetch(`${baseUrl}/api/widget/availability?client_id=${clientId}&date=${date}&party_size=${partySize}&area_pref=${encodeURIComponent(areaPref || '')}`);
       const data = await res.json();
 
       if (!data.is_open) {
-        appendBotMessage(`Helaas, we zijn gesloten op ${date}: ${data.close_reason || ''}. Probeer een andere datum!`);
+        appendBotMessage(`Helaas, we zijn gesloten op ${humanDate}: ${data.close_reason || ''}. Probeer een andere datum!`);
         return;
       }
 
@@ -389,11 +406,11 @@
 
       if (availableSlots.length === 0) {
         // Full evening -> offer 2 alternatives or waitlist!
-        appendBotMessage(`Om ${state.time || 'het gewenste tijdstip'} zitten we helaas vol.`, `
-          <div style="margin-top: 6px;"><b>Hier zijn 2 alternatieven:</b></div>
+        appendBotMessage(`Om ${state.time || 'het gewenste tijdstip'} zitten we helaas vol op ${humanDate}.`, `
+          <div style="margin-top: 6px;"><b>Hier zijn alternatieven:</b></div>
           <div class="quick-chips">
-            <button class="chip-btn" data-action="alt_day">📅 Ander weekend</button>
-            <button class="chip-btn" data-action="join_waitlist">⏳ Op de wachtlijst (70% kans!)</button>
+            <button class="chip-btn" data-action="quick_weekend">📅 Ander weekend</button>
+            <button class="chip-btn" data-action="join_waitlist">⏳ Op de wachtlijst inschrijven</button>
           </div>
         `);
         return;
@@ -404,7 +421,7 @@
         return `<button class="chip-btn" data-time="${timeStr}" data-action="select_slot">${timeStr}</button>`;
       }).join('');
 
-      appendBotMessage(`Er is plek op <b>${date}</b>! Kies je gewenste tijd:`, `<div class="quick-chips">${slotsHtml}</div>`);
+      appendBotMessage(`Er is plek op <b>${humanDate}</b>! Kies je gewenste tijd:`, `<div class="quick-chips">${slotsHtml}</div>`);
     } catch (err) {
       appendBotMessage('Fout bij het ophalen van beschikbaarheid.');
     }
@@ -412,13 +429,14 @@
 
   const renderContactForm = (slotTime) => {
     state.time = slotTime;
-    appendBotMessage(`Top! Je gekozen tijd is <b>${slotTime}</b> met <b>${state.party_size} personen</b>. Nog even je gegevens:`, `
+    const humanDate = formatHumanDate(state.date);
+    appendBotMessage(`Top! Je gekozen tijd is <b>${slotTime}</b> op <b>${humanDate}</b> met <b>${state.party_size} personen</b>. Vul je gegevens in:`, `
       <div class="form-step">
         <input type="text" class="form-input" id="guest-name" placeholder="Je volle naam" required />
         <input type="email" class="form-input" id="guest-email" placeholder="Je e-mailadres" required />
         <input type="tel" class="form-input" id="guest-phone" placeholder="Je telefoonnummer" required />
-        <input type="text" class="form-input" id="guest-notes" placeholder="Opmerking (bv. allergie, buiten)" />
-        <button class="form-submit" id="confirm-booking-btn">Reservering Bevestigen (20 sec)</button>
+        <input type="text" class="form-input" id="guest-notes" placeholder="Opmerking (bv. allergie, terras)" />
+        <button class="form-submit" id="confirm-booking-btn">Reservering Bevestigen</button>
       </div>
     `);
 
@@ -456,7 +474,17 @@
           const result = await res.json();
 
           if (result.success) {
-            appendBotMessage(`🎉 <b>Gefeliciteerd ${nameVal}!</b> Je reservering bij Flo's Deli staat vast op <b>${state.date} om ${state.time}</b>.<br><br>Er is een bevestiging gestuurd naar ${result.email_sent_to}. Tot snel!`);
+            const dateStr = result.date_human || formatHumanDate(state.date);
+            const cleanName = result.guest_name || nameVal;
+
+            let emailNotice = '';
+            if (result.email_sent) {
+              emailNotice = `Er is een bevestigingsmail gestuurd naar <b>${result.email_sent_to}</b>.`;
+            } else {
+              emailNotice = `Je reservering staat vast. De bevestigingsmail volgt zo snel mogelijk.`;
+            }
+
+            appendBotMessage(`🎉 <b>Bedankt ${cleanName}!</b><br><br>Je reservering bij Flo's Deli staat vast op <b>${dateStr} om ${state.time}</b>.<br><br>${emailNotice}<br><br>Tot snel!`);
           }
         } catch (err) {
           appendBotMessage('Fout bij het bevestigen. Probeer opnieuw.');
@@ -487,7 +515,51 @@
       const timeStr = target.getAttribute('data-time');
       renderContactForm(timeStr);
     } else if (action === 'join_waitlist') {
-      appendBotMessage('Je staat genoteerd voor de wachtlijst! We sturen je een SMS zodra er een tafel vrijkomt.');
+      appendUserMessage('Ik wil op de wachtlijst');
+      const humanDate = formatHumanDate(state.date);
+      appendBotMessage(`Vul je gegevens in voor de wachtlijst op <b>${humanDate}</b>:`, `
+        <div class="form-step">
+          <input type="text" class="form-input" id="wl-name" placeholder="Je volle naam" required />
+          <input type="email" class="form-input" id="wl-email" placeholder="Je e-mailadres" required />
+          <input type="tel" class="form-input" id="wl-phone" placeholder="Je telefoonnummer" required />
+          <button class="form-submit" id="confirm-wl-btn">Wachtlijst Inschrijving Bevestigen</button>
+        </div>
+      `);
+      setTimeout(() => {
+        const wlBtn = shadowRoot.getElementById('confirm-wl-btn');
+        wlBtn.addEventListener('click', async () => {
+          const wlName = shadowRoot.getElementById('wl-name').value;
+          const wlEmail = shadowRoot.getElementById('wl-email').value;
+          const wlPhone = shadowRoot.getElementById('wl-phone').value;
+
+          if (!wlName || !wlEmail || !wlPhone) {
+            alert('Vul alsjeblieft naam, e-mail en telefoonnummer in.');
+            return;
+          }
+
+          try {
+            const res = await fetch(`${baseUrl}/api/widget/waitlist`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                client_id: clientId,
+                guest_name: wlName,
+                guest_email: wlEmail,
+                guest_phone: wlPhone,
+                date: state.date,
+                party_size: state.party_size,
+                fax: hpFax.value,
+              }),
+            });
+            const wlResult = await res.json();
+            if (wlResult.success) {
+              appendBotMessage(`⏳ <b>Bedankt ${wlName}!</b> Je bent ingeschreven op de wachtlijst voor <b>${humanDate}</b>. We sturen een bericht zodra er een tafel vrijkomt!`);
+            }
+          } catch {
+            appendBotMessage('Fout bij inschrijven op de wachtlijst.');
+          }
+        });
+      }, 100);
     }
   });
 })();

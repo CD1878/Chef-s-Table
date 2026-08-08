@@ -1,34 +1,56 @@
 import { Resend } from 'resend';
+import { DateTime } from 'luxon';
 import { escapeHtml } from './escapeHtml';
-
-const resend = new Resend(process.env.RESEND_API_KEY || 're_mock_key');
 
 export interface ConfirmationEmailData {
   guest_name: string;
   guest_email: string;
   venue_name: string;
   venue_address?: string;
-  date_formatted: string;
-  time_formatted: string;
+  date_iso: string; // 'YYYY-MM-DD'
+  time_formatted: string; // 'HH:mm'
   party_size: number;
   area_name?: string;
   notes_guest?: string;
   reservation_id: string;
 }
 
+export interface EmailSendResult {
+  success: boolean;
+  emailSent: boolean;
+  messageId?: string;
+  devRoutedTo: string;
+  error?: string;
+}
+
+/**
+ * Format ISO date string into human-readable Dutch / English date.
+ * e.g. "2026-08-08" -> "zaterdag 8 augustus 2026"
+ */
+export function formatHumanDate(dateIso: string, locale: 'nl' | 'en' = 'nl'): string {
+  try {
+    const dt = DateTime.fromISO(dateIso).setLocale(locale);
+    if (!dt.isValid) return dateIso;
+    return dt.toFormat(locale === 'nl' ? 'cccc d MMMM yyyy' : 'cccc, MMMM d, yyyy');
+  } catch {
+    return dateIso;
+  }
+}
+
 /**
  * Send reservation confirmation email via Resend API.
- * SAFETY RULE: During dev/QA, all recipient addresses are safely overridden to info@chefdigital.nl.
+ * SENDER: noreply@chefdigital.nl (verified domain)
+ * QA SAFETY ROUTER: All outbound emails sent to info@chefdigital.nl
  */
-export async function sendConfirmationEmail(data: ConfirmationEmailData): Promise<{ success: boolean; messageId?: string; devRoutedTo: string }> {
-  // SAFETY ROUTING FOR QA/DEV: Always route outbound test emails to info@chefdigital.nl
+export async function sendConfirmationEmail(data: ConfirmationEmailData): Promise<EmailSendResult> {
   const targetEmail = 'info@chefdigital.nl'; 
   const venueReplyTo = 'info@flosdeli.nl';
+  const apiKey = process.env.RESEND_API_KEY;
 
   const safeGuestName = escapeHtml(data.guest_name);
   const safeVenueName = escapeHtml(data.venue_name);
   const safeAddress = escapeHtml(data.venue_address || 'Elandsgracht 42, Amsterdam');
-  const safeDate = escapeHtml(data.date_formatted);
+  const safeHumanDate = escapeHtml(formatHumanDate(data.date_iso));
   const safeTime = escapeHtml(data.time_formatted);
   const safeNotes = escapeHtml(data.notes_guest);
 
@@ -60,7 +82,7 @@ export async function sendConfirmationEmail(data: ConfirmationEmailData): Promis
 
           <div class="details">
             <div class="detail-row"><span class="label">Naam:</span><span class="val">${safeGuestName}</span></div>
-            <div class="detail-row"><span class="label">Datum & Tijd:</span><span class="val">${safeDate} om ${safeTime}</span></div>
+            <div class="detail-row"><span class="label">Datum & Tijd:</span><span class="val">${safeHumanDate} om ${safeTime}</span></div>
             <div class="detail-row"><span class="label">Aantal personen:</span><span class="val">${data.party_size} personen</span></div>
             ${data.area_name ? `<div class="detail-row"><span class="label">Zaal/Gebied:</span><span class="val">${escapeHtml(data.area_name)}</span></div>` : ''}
             ${safeNotes ? `<div class="detail-row"><span class="label">Opmerking:</span><span class="val">${safeNotes}</span></div>` : ''}
@@ -74,29 +96,56 @@ export async function sendConfirmationEmail(data: ConfirmationEmailData): Promis
 
           <div class="footer">
             THE HOST — Reserveringssysteem 2.0 (Chef Digital)<br>
-            Veilig verzonden naar ${targetEmail} (QA Safety Routing Actief).
+            Verzonden naar ${targetEmail} (QA Safety Routing).
           </div>
         </div>
       </body>
     </html>
   `;
 
-  try {
-    if (process.env.RESEND_API_KEY) {
-      const response = await resend.emails.send({
-        from: `Host <reservations@chefdigital.nl>`,
-        to: targetEmail,
-        replyTo: venueReplyTo,
-        subject: `Reserveringsbevestiging — ${safeVenueName} (${safeDate})`,
-        html: htmlContent,
-      });
-      return { success: true, messageId: response.data?.id, devRoutedTo: targetEmail };
-    }
-  } catch (err) {
-    console.warn('Resend send failure or unconfigured key, falling back to simulated mail delivery log:', err);
+  if (!apiKey || apiKey === 're_mock_key' || apiKey.startsWith('re_your_')) {
+    console.warn('[EMAIL WARNING] Geen geldige RESEND_API_KEY aanwezig in .env.local. Mail is NIET verstuurd naar Resend API.');
+    return {
+      success: true,
+      emailSent: false,
+      devRoutedTo: targetEmail,
+      error: 'NO_API_KEY',
+    };
   }
 
-  // Fallback logging for local testing without live Resend key
-  console.log(`[QA EMAIL SAFETY ROUTER] Mail queued for ${targetEmail} (Original Guest: ${data.guest_email})`);
-  return { success: true, messageId: `mock-email-${Date.now()}`, devRoutedTo: targetEmail };
+  try {
+    const resend = new Resend(apiKey);
+    const response = await resend.emails.send({
+      from: 'noreply@chefdigital.nl', // Verified sender domain
+      to: targetEmail,
+      replyTo: venueReplyTo,
+      subject: `Reserveringsbevestiging — ${safeVenueName} (${safeHumanDate})`,
+      html: htmlContent,
+    });
+
+    if (response.error) {
+      console.error('[RESEND ERROR]', response.error);
+      return {
+        success: true,
+        emailSent: false,
+        devRoutedTo: targetEmail,
+        error: response.error.message,
+      };
+    }
+
+    return {
+      success: true,
+      emailSent: true,
+      messageId: response.data?.id,
+      devRoutedTo: targetEmail,
+    };
+  } catch (err: any) {
+    console.error('[RESEND EXCEPTION]', err);
+    return {
+      success: true,
+      emailSent: false,
+      devRoutedTo: targetEmail,
+      error: err.message || 'Resend dispatch failed',
+    };
+  }
 }

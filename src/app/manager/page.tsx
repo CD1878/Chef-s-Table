@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { sortReservationsChronologically, ReservationItem } from '@/lib/manager/managerUtils';
 
 export default function ManagerDashboard() {
@@ -123,8 +124,8 @@ export default function ManagerDashboard() {
   return (
     <div style={{ background: '#121215', color: '#F5F2EC', minHeight: '100vh', padding: '24px 16px', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", maxWidth: '440px', margin: '0 auto' }}>
       
-      {/* Top Header - Luxury Serif Heading */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', background: '#1C1C21', padding: '18px 20px', borderRadius: '10px', border: '1px solid rgba(245, 242, 236, 0.08)' }}>
+      {/* Top Header */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: '#1C1C21', padding: '18px 20px', borderRadius: '10px', border: '1px solid rgba(245, 242, 236, 0.08)' }}>
         <div>
           <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 600, color: '#F5F2EC', letterSpacing: '-0.01em', margin: 0 }}>
             Flo's Deli • Vandaag
@@ -140,7 +141,18 @@ export default function ManagerDashboard() {
         </button>
       </header>
 
-      {/* Live Stats Cards - Subtly Refined */}
+      {/* Navigation Link to De Host Assistente Chat */}
+      <div style={{ marginBottom: '20px' }}>
+        <Link
+          href="/manager/host-chat"
+          id="open-host-chat-btn"
+          style={{ display: 'block', textDecoration: 'none', background: 'rgba(200, 162, 75, 0.12)', border: '1px solid rgba(200, 162, 75, 0.3)', color: '#C8A24B', borderRadius: '8px', padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+        >
+          De Host Assistente Chat (7 Niveaus) →
+        </Link>
+      </div>
+
+      {/* Live Stats Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '28px' }}>
         <div style={{ background: '#1C1C21', border: '1px solid rgba(245, 242, 236, 0.08)', borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
           <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', fontFamily: "'Playfair Display', serif" }}>{countArrived}</div>
@@ -180,7 +192,6 @@ export default function ManagerDashboard() {
                 position: 'relative',
               }}
             >
-              {/* Typographic Label Badge for Next Arrival (NO EMOJIS) */}
               {isNextArrival && (
                 <div style={{ position: 'absolute', top: '-10px', right: '14px', background: '#121215', color: '#C8A24B', border: '1px solid rgba(200, 162, 75, 0.4)', fontSize: '9px', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
                   Volgende Aankomst
@@ -211,7 +222,7 @@ export default function ManagerDashboard() {
                 </div>
               )}
 
-              {/* Status Actions - Refined Typography & Subtlety */}
+              {/* Status Actions */}
               <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
                 {res.status === 'confirmed' && (
                   <>

@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { parseVenueDateTime, toVenueTime, isDstTransition } from '../timezoneUtils';
+import { parseVenueDateTime, toVenueTime, isDstTransition, addMinutesToIso } from '../timezoneUtils';
 import { calculateAvailableSlots } from '../availabilityEngine';
 import { generateSeedData } from '../../db/seedData';
 import { AvailabilityRequest, VenueContext } from '../types';
+import { DateTime } from 'luxon';
 
-describe('Timezone & Zomertijd/Wintertijd (DST) Afhandeling', () => {
+describe('Timezone & Zomertijd/Wintertijd (DST) Afhandeling — Extended Tests', () => {
   const seed = generateSeedData();
   const venueA = seed.venues[0];
 
@@ -12,16 +13,14 @@ describe('Timezone & Zomertijd/Wintertijd (DST) Afhandeling', () => {
     timezone: 'Europe/Amsterdam',
     tables: seed.tables.filter((t) => t.venue_id === venueA.id),
     opening_windows: [
-      // Open every day for testing DST
-      { id: 'w-dst', venue_id: venueA.id, weekday: 0, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+      { id: 'w-dst', venue_id: venueA.id, weekday: 0, open_time: '00:00', close_time: '23:59', service_type: 'diner' },
     ],
     closures: [],
     policy: seed.policies[0],
     existing_reservations: [],
   };
 
-  it('herkent de overgang naar Zomertijd (Maart: UTC+1 naar UTC+2)', () => {
-    // March 29, 2026: Clocks shift forward 02:00 -> 03:00 in Europe/Amsterdam
+  it('1. Herkent de overgang naar Zomertijd (Maart: UTC+1 naar UTC+2)', () => {
     const springDst = isDstTransition('2026-03-29', 'Europe/Amsterdam');
     expect(springDst.isDst).toBe(true);
     expect(springDst.offsetMinutes).toBe(120); // +02:00 offset
@@ -31,8 +30,7 @@ describe('Timezone & Zomertijd/Wintertijd (DST) Afhandeling', () => {
     expect(dt.toISO()).toContain('+02:00');
   });
 
-  it('herkent de overgang naar Wintertijd (Oktober: UTC+2 naar UTC+1)', () => {
-    // October 25, 2026: Clocks shift backward 03:00 -> 02:00 in Europe/Amsterdam
+  it('2. Herkent de overgang naar Wintertijd (Oktober: UTC+2 naar UTC+1)', () => {
     const autumnDst = isDstTransition('2026-10-25', 'Europe/Amsterdam');
     expect(autumnDst.isDst).toBe(false);
     expect(autumnDst.offsetMinutes).toBe(60); // +01:00 offset
@@ -42,8 +40,7 @@ describe('Timezone & Zomertijd/Wintertijd (DST) Afhandeling', () => {
     expect(dt.toISO()).toContain('+01:00');
   });
 
-  it('berekent correcte timestamptz ISO-strings op de dag van de zomertijdovergang', () => {
-    // Sunday March 29, 2026 (Day of Spring DST shift)
+  it('3. Berekent correcte timestamptz ISO-strings op de dag van de zomertijdovergang', () => {
     const req: AvailabilityRequest = {
       venue_id: venueA.id,
       date: '2026-03-29',
@@ -55,11 +52,32 @@ describe('Timezone & Zomertijd/Wintertijd (DST) Afhandeling', () => {
 
     const slot1900 = result.available_slots.find((s) => s.start_time.includes('19:00'));
     expect(slot1900).toBeDefined();
-    // Must contain +02:00 offset for summer time
     expect(slot1900?.start_time).toContain('+02:00');
 
     const venueTimeObj = toVenueTime(slot1900!.start_time, 'Europe/Amsterdam');
     expect(venueTimeObj.hour).toBe(19);
     expect(venueTimeObj.minute).toBe(0);
+  });
+
+  it('4. Berekent een reservering die exact OVER de DST-grens heen gaat (Zomertijd 02:00 -> 03:00 sprong)', () => {
+    // On March 29, 2026 at 02:00, clocks jump forward to 03:00 (+01:00 -> +02:00).
+    // A 120-minute reservation starting at 01:00 (+01:00) should end at 04:00 (+02:00).
+    const startIso = '2026-03-29T01:00:00.000+01:00';
+    const endIso = addMinutesToIso(startIso, 120, 'Europe/Amsterdam');
+
+    const endDt = DateTime.fromISO(endIso, { setZone: true }).setZone('Europe/Amsterdam');
+    expect(endDt.hour).toBe(4); // 01:00 + 2 real hours across 1h DST jump = 04:00 local time
+    expect(endDt.offset).toBe(120); // Now in +02:00 offset!
+  });
+
+  it('5. Berekent een reservering die exact OVER de Wintertijd DST-grens heen gaat (Oktober 03:00 -> 02:00 sprong)', () => {
+    // On October 25, 2026 at 03:00, clocks jump backward to 02:00 (+02:00 -> +01:00).
+    // A 120-minute reservation starting at 01:30 (+02:00) should end at 02:30 (+01:00).
+    const startIso = '2026-10-25T01:30:00.000+02:00';
+    const endIso = addMinutesToIso(startIso, 120, 'Europe/Amsterdam');
+
+    const endDt = DateTime.fromISO(endIso, { setZone: true }).setZone('Europe/Amsterdam');
+    expect(endDt.hour).toBe(2); // 01:30 + 2 real hours minus 1h DST backward shift = 02:30 local time
+    expect(endDt.offset).toBe(60); // Now in +01:00 offset!
   });
 });

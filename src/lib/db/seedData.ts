@@ -49,26 +49,32 @@ export function generateSeedData(): SeedDataset {
     online_bookable: true,
   };
 
+  // Tables with valid hex UUIDs (0-9, a-f)
+  const tableA1_id = '10000000-0000-0000-0000-000000000001';
+  const tableA2_id = '10000000-0000-0000-0000-000000000002';
+  const tableA3_id = '10000000-0000-0000-0000-000000000003';
+  const tableA4_id = '10000000-0000-0000-0000-000000000004';
+  const tableA5_id = '10000000-0000-0000-0000-000000000005';
+
   const tablesA: Table[] = [
-    { id: 't1000000-0000-0000-0000-000000000001', area_id: areaA1.id, venue_id: venueA.id, number: '1', min_seats: 1, max_seats: 2, combinable_with: ['t1000000-0000-0000-0000-000000000002'], active: true },
-    { id: 't1000000-0000-0000-0000-000000000002', area_id: areaA1.id, venue_id: venueA.id, number: '2', min_seats: 1, max_seats: 2, combinable_with: ['t1000000-0000-0000-0000-000000000001'], active: true },
-    { id: 't1000000-0000-0000-0000-000000000003', area_id: areaA1.id, venue_id: venueA.id, number: '3', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
-    { id: 't1000000-0000-0000-0000-000000000004', area_id: areaA1.id, venue_id: venueA.id, number: '4', min_seats: 4, max_seats: 6, combinable_with: [], active: true },
-    { id: 't1000000-0000-0000-0000-000000000005', area_id: areaA2.id, venue_id: venueA.id, number: 'T1', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
+    { id: tableA1_id, area_id: areaA1.id, venue_id: venueA.id, number: '1', min_seats: 1, max_seats: 2, combinable_with: [tableA2_id], active: true },
+    { id: tableA2_id, area_id: areaA1.id, venue_id: venueA.id, number: '2', min_seats: 1, max_seats: 2, combinable_with: [tableA1_id], active: true },
+    { id: tableA3_id, area_id: areaA1.id, venue_id: venueA.id, number: '3', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
+    { id: tableA4_id, area_id: areaA1.id, venue_id: venueA.id, number: '4', min_seats: 4, max_seats: 6, combinable_with: [], active: true },
+    { id: tableA5_id, area_id: areaA2.id, venue_id: venueA.id, number: 'T1', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
   ];
 
   const windowsA: OpeningWindow[] = [
-    // Wed, Thu, Fri, Sat, Sun (3=Wed, 4=Thu, 5=Fri, 6=Sat, 0=Sun)
-    { id: 'w1', venue_id: venueA.id, weekday: 3, open_time: '12:00', close_time: '22:00', service_type: 'diner' },
-    { id: 'w2', venue_id: venueA.id, weekday: 4, open_time: '12:00', close_time: '22:00', service_type: 'diner' },
-    { id: 'w3', venue_id: venueA.id, weekday: 5, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
-    { id: 'w4', venue_id: venueA.id, weekday: 6, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
-    { id: 'w5', venue_id: venueA.id, weekday: 0, open_time: '12:00', close_time: '21:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000001', venue_id: venueA.id, weekday: 3, open_time: '12:00', close_time: '22:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000002', venue_id: venueA.id, weekday: 4, open_time: '12:00', close_time: '22:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000003', venue_id: venueA.id, weekday: 5, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000004', venue_id: venueA.id, weekday: 6, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000005', venue_id: venueA.id, weekday: 0, open_time: '12:00', close_time: '21:00', service_type: 'diner' },
   ];
 
   const closuresA: Closure[] = [
     {
-      id: 'c1',
+      id: 'c0000000-0000-0000-0000-000000000001',
       venue_id: venueA.id,
       date_from: '2026-12-24T00:00:00.000Z',
       date_to: '2026-12-25T23:59:59.000Z',
@@ -77,7 +83,7 @@ export function generateSeedData(): SeedDataset {
   ];
 
   const policyA: Policy = {
-    id: 'p1',
+    id: 'e0000000-0000-0000-0000-000000000001',
     venue_id: venueA.id,
     dining_duration_min: 90,
     buffer_min: 15,
@@ -88,7 +94,7 @@ export function generateSeedData(): SeedDataset {
   };
 
   const guestA1: Guest = {
-    id: 'g1111111-1111-1111-1111-111111111111',
+    id: '91111111-1111-1111-1111-111111111111',
     client_id: clientA.id,
     name: 'Jan de Boer',
     email: 'jan@example.nl',
@@ -101,7 +107,7 @@ export function generateSeedData(): SeedDataset {
   };
 
   const reservationA1: Reservation = {
-    id: 'r1111111-1111-1111-1111-111111111111',
+    id: 'd1111111-1111-1111-1111-111111111111',
     venue_id: venueA.id,
     guest_id: guestA1.id,
     start_time: '2026-08-14T18:00:00.000+02:00',
@@ -109,7 +115,7 @@ export function generateSeedData(): SeedDataset {
     party_size: 2,
     area_pref: 'Binnen',
     status: 'confirmed',
-    table_ids: [tablesA[0].id],
+    table_ids: [tableA1_id],
     source: 'widget',
     notes_guest: 'Graag bij het raam als het kan',
   };
@@ -133,18 +139,20 @@ export function generateSeedData(): SeedDataset {
   };
 
   const areaB: Area = {
-    id: 'ab111111-1111-1111-1111-111111111111',
+    id: 'a3333333-3333-3333-3333-333333333333',
     venue_id: venueB.id,
     name: 'Hoofdzaal',
     online_bookable: true,
   };
 
+  const tableB1_id = 'b0000000-0000-0000-0000-000000000001';
+
   const tablesB: Table[] = [
-    { id: 'tb100000-0000-0000-0000-000000000001', area_id: areaB.id, venue_id: venueB.id, number: 'P1', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
+    { id: tableB1_id, area_id: areaB.id, venue_id: venueB.id, number: 'P1', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
   ];
 
   const policyB: Policy = {
-    id: 'pb1',
+    id: 'e0000000-0000-0000-0000-000000000002',
     venue_id: venueB.id,
     dining_duration_min: 120,
     buffer_min: 15,
@@ -155,7 +163,7 @@ export function generateSeedData(): SeedDataset {
   };
 
   const guestB: Guest = {
-    id: 'gb111111-1111-1111-1111-111111111111',
+    id: '92222222-2222-2222-2222-222222222222',
     client_id: clientB.id,
     name: 'Sanne Jansen',
     email: 'sanne@example.nl',
@@ -168,14 +176,14 @@ export function generateSeedData(): SeedDataset {
   };
 
   const reservationB: Reservation = {
-    id: 'rb111111-1111-1111-1111-111111111111',
+    id: 'd2222222-2222-2222-2222-222222222222',
     venue_id: venueB.id,
     guest_id: guestB.id,
     start_time: '2026-08-14T20:00:00.000+02:00',
     end_time: '2026-08-14T22:00:00.000+02:00',
     party_size: 4,
     status: 'confirmed',
-    table_ids: [tablesB[0].id],
+    table_ids: [tableB1_id],
     source: 'widget',
   };
 

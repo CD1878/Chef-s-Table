@@ -129,13 +129,13 @@ CREATE TABLE IF NOT EXISTS reservation_tables (
 );
 
 -- Database-level Exclusion Constraint using btree_gist
--- Prevents overlapping booking ranges for the same physical table unless cancelled
+-- Excludes cancelled AND no_show reservations so they do not block tables forever
 ALTER TABLE reservation_tables DROP CONSTRAINT IF EXISTS no_overlapping_table_bookings;
 ALTER TABLE reservation_tables ADD CONSTRAINT no_overlapping_table_bookings 
   EXCLUDE USING gist (
     table_id WITH =, 
     booking_range WITH &&
-  ) WHERE (status != 'cancelled');
+  ) WHERE (status NOT IN ('cancelled', 'no_show'));
 
 -- 11. Waitlist Entries
 CREATE TABLE IF NOT EXISTS waitlist_entries (
@@ -188,25 +188,52 @@ CREATE TABLE IF NOT EXISTS proactive_cards (
 );
 
 --------------------------------------------------------------------------------
--- ROW LEVEL SECURITY (RLS) POLICIES
+-- ROW LEVEL SECURITY (RLS) POLICIES WITH FORCE ROW LEVEL SECURITY
 --------------------------------------------------------------------------------
 
 ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
-ALTER TABLE venues ENABLE ROW LEVEL SECURITY;
-ALTER TABLE areas ENABLE ROW LEVEL SECURITY;
-ALTER TABLE tables ENABLE ROW LEVEL SECURITY;
-ALTER TABLE opening_windows ENABLE ROW LEVEL SECURITY;
-ALTER TABLE closures ENABLE ROW LEVEL SECURITY;
-ALTER TABLE policies ENABLE ROW LEVEL SECURITY;
-ALTER TABLE guests ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reservations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reservation_tables ENABLE ROW LEVEL SECURITY;
-ALTER TABLE waitlist_entries ENABLE ROW LEVEL SECURITY;
-ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE ai_actions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE proactive_cards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clients FORCE ROW LEVEL SECURITY;
 
--- Helper RLS helper: reads session setting app.current_client_id or app.current_venue_id
+ALTER TABLE venues ENABLE ROW LEVEL SECURITY;
+ALTER TABLE venues FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE areas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE areas FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tables FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE opening_windows ENABLE ROW LEVEL SECURITY;
+ALTER TABLE opening_windows FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE closures ENABLE ROW LEVEL SECURITY;
+ALTER TABLE closures FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE policies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE policies FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE guests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE guests FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE reservations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reservations FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE reservation_tables ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reservation_tables FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE waitlist_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE waitlist_entries FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE messages FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE ai_actions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ai_actions FORCE ROW LEVEL SECURITY;
+
+ALTER TABLE proactive_cards ENABLE ROW LEVEL SECURITY;
+ALTER TABLE proactive_cards FORCE ROW LEVEL SECURITY;
+
+-- Helper RLS functions: reads session setting app.current_client_id or app.current_venue_id
 CREATE OR REPLACE FUNCTION get_current_client_id() RETURNS TEXT AS $$
   SELECT NULLIF(current_setting('app.current_client_id', true), '');
 $$ LANGUAGE sql STABLE;
@@ -215,48 +242,76 @@ CREATE OR REPLACE FUNCTION get_current_venue_id() RETURNS UUID AS $$
   SELECT NULLIF(current_setting('app.current_venue_id', true), '')::uuid;
 $$ LANGUAGE sql STABLE;
 
--- RLS Policies
+-- RLS Policies with WITH CHECK for write operations
 CREATE POLICY clients_tenant_policy ON clients
-  USING (id = get_current_client_id());
+  FOR ALL
+  USING (id = get_current_client_id())
+  WITH CHECK (id = get_current_client_id());
 
 CREATE POLICY venues_tenant_policy ON venues
-  USING (client_id = get_current_client_id() OR id = get_current_venue_id());
+  FOR ALL
+  USING (client_id = get_current_client_id() OR id = get_current_venue_id())
+  WITH CHECK (client_id = get_current_client_id() OR id = get_current_venue_id());
 
 CREATE POLICY areas_tenant_policy ON areas
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY tables_tenant_policy ON tables
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY opening_windows_tenant_policy ON opening_windows
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY closures_tenant_policy ON closures
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY policies_tenant_policy ON policies
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY guests_tenant_policy ON guests
-  USING (client_id = get_current_client_id());
+  FOR ALL
+  USING (client_id = get_current_client_id())
+  WITH CHECK (client_id = get_current_client_id());
 
 CREATE POLICY reservations_tenant_policy ON reservations
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY reservation_tables_tenant_policy ON reservation_tables
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY waitlist_entries_tenant_policy ON waitlist_entries
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY messages_tenant_policy ON messages
-  USING (reservation_id IN (SELECT id FROM reservations WHERE venue_id = get_current_venue_id()));
+  FOR ALL
+  USING (reservation_id IN (SELECT id FROM reservations WHERE venue_id = get_current_venue_id()))
+  WITH CHECK (reservation_id IN (SELECT id FROM reservations WHERE venue_id = get_current_venue_id()));
 
 CREATE POLICY ai_actions_tenant_policy ON ai_actions
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 CREATE POLICY proactive_cards_tenant_policy ON proactive_cards
-  USING (venue_id = get_current_venue_id());
+  FOR ALL
+  USING (venue_id = get_current_venue_id())
+  WITH CHECK (venue_id = get_current_venue_id());
 
 --------------------------------------------------------------------------------
 -- TRANSACTIONAL BOOKING RPC FUNCTION WITH ROW LOCKING (FOR UPDATE)

@@ -30,18 +30,21 @@
     const template = document.createElement('template');
     template.innerHTML = `
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
         :host {
-          --host-primary: #C8A24B;
-          --host-primary-hover: #b5903b;
-          --host-bg: #16161A;
-          --host-card-bg: #1C1C21;
-          --host-card-border: rgba(245, 242, 236, 0.08);
-          --host-text: #F5F2EC;
-          --host-text-muted: #9A9893;
-          --host-font-display: 'Playfair Display', Georgia, serif;
-          --host-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+          --host-navy: #1E2247;
+          --host-light-navy: #E8EAF1;
+          --host-gold: #C8A24B;
+          --host-gold-hover: #b5903b;
+          --host-light-gold: #FBF4E6;
+          --host-gray: #555555;
+          --host-bg: #FFFFFF;
+          --host-card-bg: #F8F9FA;
+          --host-card-border: #E8EAF1;
+          --host-text: #1E2247;
+          --host-text-muted: #555555;
+          --host-font-body: 'Poppins', system-ui, sans-serif;
           --host-radius: 8px;
           font-family: var(--host-font-body);
           box-sizing: border-box;
@@ -54,9 +57,9 @@
           bottom: 24px;
           right: 24px;
           z-index: 99999;
-          background: var(--host-primary);
-          color: #121215;
-          border: none;
+          background: var(--host-navy);
+          color: #FFFFFF;
+          border: 1px solid var(--host-gold);
           border-radius: 40px;
           padding: 14px 24px;
           font-size: 13px;
@@ -64,7 +67,7 @@
           letter-spacing: 0.06em;
           text-transform: uppercase;
           cursor: pointer;
-          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+          box-shadow: 0 12px 30px rgba(30, 34, 71, 0.3);
           display: flex;
           align-items: center;
           gap: 10px;
@@ -73,9 +76,9 @@
           min-width: 48px;
         }
         .widget-fab:hover {
-          background: var(--host-primary-hover);
+          background: #151833;
           transform: translateY(-2px);
-          box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+          box-shadow: 0 16px 36px rgba(30, 34, 71, 0.4);
         }
 
         .widget-panel {
@@ -89,7 +92,7 @@
           background: var(--host-bg);
           border: 1px solid var(--host-card-border);
           border-radius: 12px;
-          box-shadow: 0 24px 48px rgba(0, 0, 0, 0.7);
+          box-shadow: 0 24px 48px rgba(30, 34, 71, 0.25);
           z-index: 99999;
           display: flex;
           flex-direction: column;
@@ -119,30 +122,27 @@
         }
 
         .panel-header {
-          padding: 20px 24px;
-          background: var(--host-card-bg);
-          border-bottom: 1px solid var(--host-card-border);
+          padding: 16px 20px;
+          background: var(--host-navy);
+          color: #FFFFFF;
+          border-bottom: 1px solid var(--host-gold);
           display: flex;
           align-items: center;
           justify-content: space-between;
         }
         .header-info { display: flex; align-items: center; gap: 12px; }
-        .header-avatar {
-          width: 38px; height: 38px; border-radius: 50%; background: rgba(200, 162, 75, 0.12);
-          border: 1px solid rgba(200, 162, 75, 0.3);
-          display: flex; align-items: center; justify-content: center;
-          font-family: var(--host-font-display); font-size: 18px; font-weight: 600; color: var(--host-primary);
+        .header-logo {
+          height: 32px; width: auto;
         }
         .header-title {
-          font-family: var(--host-font-display);
-          font-size: 17px;
-          font-weight: 600;
-          color: var(--host-text);
+          font-size: 15px;
+          font-weight: 700;
+          color: #FFFFFF;
           letter-spacing: -0.01em;
         }
         .header-status {
           font-size: 11px;
-          color: var(--host-text-muted);
+          color: var(--host-gold);
           letter-spacing: 0.05em;
           text-transform: uppercase;
           display: flex;
@@ -154,12 +154,10 @@
           content: ''; width: 6px; height: 6px; background: #10b981; border-radius: 50%;
         }
         .close-btn {
-          background: transparent; border: none; color: var(--host-text-muted);
+          background: transparent; border: none; color: #FFFFFF;
           font-size: 18px; cursor: pointer; padding: 8px; min-height: 44px; min-width: 44px;
           display: flex; align-items: center; justify-content: center;
-          transition: color 150ms ease;
         }
-        .close-btn:hover { color: var(--host-text); }
 
         .chat-body {
           flex: 1;
@@ -188,9 +186,9 @@
 
         .message.user {
           align-self: flex-end;
-          background: rgba(200, 162, 75, 0.15);
-          color: var(--host-text);
-          border: 1px solid rgba(200, 162, 75, 0.3);
+          background: var(--host-light-gold);
+          color: var(--host-navy);
+          border: 1px solid var(--host-gold);
         }
 
         .quick-chips {
@@ -200,21 +198,20 @@
           margin-top: 12px;
         }
         .chip-btn {
-          background: rgba(245, 242, 236, 0.04);
-          color: var(--host-text);
+          background: #FFFFFF;
+          color: var(--host-navy);
           border: 1px solid var(--host-card-border);
           border-radius: var(--host-radius);
           padding: 10px 16px;
           font-size: 13px;
-          font-weight: 500;
+          font-weight: 600;
           cursor: pointer;
           min-height: 44px;
           transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
         }
         .chip-btn:hover {
-          background: rgba(200, 162, 75, 0.1);
-          border-color: rgba(200, 162, 75, 0.4);
-          color: var(--host-primary);
+          background: var(--host-light-gold);
+          border-color: var(--host-gold);
         }
 
         .chat-footer {
@@ -228,7 +225,7 @@
 
         .chat-input {
           flex: 1;
-          background: var(--host-bg);
+          background: #FFFFFF;
           border: 1px solid var(--host-card-border);
           border-radius: var(--host-radius);
           padding: 12px 16px;
@@ -236,13 +233,12 @@
           font-size: 14px;
           font-family: var(--host-font-body);
           outline: none;
-          transition: border-color 150ms ease;
         }
-        .chat-input:focus { border-color: rgba(200, 162, 75, 0.5); }
+        .chat-input:focus { border-color: var(--host-navy); }
 
         .send-btn {
-          background: var(--host-primary);
-          color: #121215;
+          background: var(--host-navy);
+          color: #FFFFFF;
           border: none;
           border-radius: var(--host-radius);
           width: 44px;
@@ -253,9 +249,8 @@
           cursor: pointer;
           min-height: 44px;
           min-width: 44px;
-          transition: background 150ms ease;
         }
-        .send-btn:hover { background: var(--host-primary-hover); }
+        .send-btn:hover { background: #151833; }
 
         .hp-field {
           display: none !important;
@@ -268,7 +263,7 @@
           display: flex;
           flex-direction: column;
           gap: 12px;
-          background: var(--host-bg);
+          background: #FFFFFF;
           padding: 16px;
           border-radius: var(--host-radius);
           border: 1px solid var(--host-card-border);
@@ -284,10 +279,9 @@
           font-family: var(--host-font-body);
           outline: none;
         }
-        .form-input:focus { border-color: rgba(200, 162, 75, 0.4); }
         .form-submit {
-          background: var(--host-primary);
-          color: #121215;
+          background: var(--host-navy);
+          color: #FFFFFF;
           border: none;
           border-radius: 6px;
           padding: 14px;
@@ -297,9 +291,7 @@
           text-transform: uppercase;
           cursor: pointer;
           min-height: 48px;
-          transition: background 150ms ease;
         }
-        .form-submit:hover { background: var(--host-primary-hover); }
       </style>
 
       <button class="widget-fab" id="fab-trigger" aria-label="Reserveer een tafel">
@@ -309,7 +301,7 @@
       <div class="widget-panel" id="widget-panel">
         <div class="panel-header">
           <div class="header-info">
-            <div class="header-avatar">F</div>
+            <img src="${baseUrl}/chef-digital-logo.png" class="header-logo" alt="Chef Digital" />
             <div>
               <div class="header-title">Flo's Deli Host</div>
               <div class="header-status">Online</div>

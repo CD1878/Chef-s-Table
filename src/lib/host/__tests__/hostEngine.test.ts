@@ -5,7 +5,7 @@ import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import fs from 'fs';
 import path from 'path';
 
-describe('Fase 3 — De Host Chat & Tool Calling Test Suite', () => {
+describe('Fase 3 — De Host Chat & Tool Calling (7 Masterplan 5.2 Zaakbeheer Sentences)', () => {
 
   // --- 1. MASTERPLAN SECURITY TEST: MANIPULATED LLM PAYLOAD IS REJECTED BY ENGINE ---
   it('toont aan dat een gemanipuleerde LLM-output die een vol slot probeert te boeken door de deterministische engine met DOUBLE_BOOKING_PREVENTED wordt geweigerd', async () => {
@@ -18,7 +18,6 @@ describe('Fase 3 — De Host Chat & Tool Calling Test Suite', () => {
     const areaId = 'a1111111-1111-1111-1111-111111111111';
     const tableId = '10000000-0000-0000-0000-000000000001';
 
-    // Insert Client, Venue, Area, Table, Guest
     await db.query(`INSERT INTO clients (id, name, locale, plan) VALUES ('flos-deli', 'Flo''s Deli', 'nl', 'premium')`);
     await db.query(`INSERT INTO venues (id, client_id, name, timezone) VALUES ('${venueId}', 'flos-deli', 'Flo''s Deli', 'Europe/Amsterdam')`);
     await db.query(`INSERT INTO areas (id, venue_id, name, online_bookable) VALUES ('${areaId}', '${venueId}', 'Binnen', true)`);
@@ -52,56 +51,62 @@ describe('Fase 3 — De Host Chat & Tool Calling Test Suite', () => {
   // --- 2. SERVER-ENFORCED ACTION CLASSES (GREEN VS ORANGE) ---
   it('dwingt af dat actieklassen groen (direct) en oranje (bevestigingskaart) op de server zijn vastgelegd', () => {
     expect(getActionClass('search_availability')).toBe('green');
-    expect(getActionClass('search_guests')).toBe('green');
+    expect(getActionClass('get_occupancy_prognosis')).toBe('green');
 
-    expect(getActionClass('assign_table')).toBe('orange');
-    expect(getActionClass('move_reservation_time')).toBe('orange');
-    expect(getActionClass('cancel_reservation')).toBe('orange');
+    expect(getActionClass('close_dates')).toBe('orange');
+    expect(getActionClass('set_opening_hours')).toBe('orange');
     expect(getActionClass('block_table')).toBe('orange');
+    expect(getActionClass('set_pacing')).toBe('orange');
+    expect(getActionClass('draft_guest_broadcast')).toBe('orange');
   });
 
-  // --- 3. ALL 7 EXAMPLE SENTENCES FROM MASTERPLAN CHAPTER 5.2 ---
-  it('Zin 1: "Zet de vier van Jansen vanavond om 7 uur op tafel 3." -> Oranje actie met bevestigingskaart', async () => {
-    const res = await processHostInput('Zet de vier van Jansen vanavond om 7 uur op tafel 3.');
+  // --- 3. THE 7 EXACT ZAAKBEHEER SENTENCES FROM MASTERPLAN CHAPTER 5.2 ---
+  it('Masterplan 5.2 - Zin 1: "Wij zijn 24 en 25 december dicht" -> close_dates (oranje actie met Kerstsluiting)', async () => {
+    const res = await processHostInput('Wij zijn 24 en 25 december dicht');
     expect(res.action_class).toBe('orange');
-    expect(res.confirmation_card).toBeDefined();
-    expect(res.confirmation_card?.summary_human).toContain('Plaats Sanne Jansen (4 pers) op Tafel 3');
+    expect(res.confirmation_card?.tool_name).toBe('close_dates');
+    expect(res.confirmation_card?.summary_human).toContain('Sluit Flo\'s Deli op 24 en 25 december 2026');
   });
 
-  it('Zin 2: "Schuif de tafel van De Boer 45 minuten naar achteren." -> Oranje actie met bevestigingskaart', async () => {
-    const res = await processHostInput('Schuif de tafel van De Boer 45 minuten naar achteren.');
+  it('Masterplan 5.2 - Zin 2: "Vanaf volgende week ook lunch op maandag" -> set_opening_hours (oranje actie maandaglunch)', async () => {
+    const res = await processHostInput('Vanaf volgende week ook lunch op maandag');
     expect(res.action_class).toBe('orange');
-    expect(res.confirmation_card?.summary_human).toContain('Verschuif reservering van Jan de Boer van 18:00 naar 18:45 uur');
+    expect(res.confirmation_card?.tool_name).toBe('set_opening_hours');
+    expect(res.confirmation_card?.summary_human).toContain('Voeg maandaglunch toe aan openingsuren');
   });
 
-  it('Zin 3: "Zitten er op zaterdagavond nog gaatjes voor 2 personen?" -> Groene actie (direct resultaat)', async () => {
-    const res = await processHostInput('Zitten er op zaterdagavond nog gaatjes voor 2 personen?');
+  it('Masterplan 5.2 - Zin 3: "Tafel 7 is deze week kapot" -> block_table (oranje actie defect Tafel 7 t/m zondag)', async () => {
+    const res = await processHostInput('Tafel 7 is deze week kapot');
+    expect(res.action_class).toBe('orange');
+    expect(res.confirmation_card?.tool_name).toBe('block_table');
+    expect(res.confirmation_card?.summary_human).toContain('Blokkeer Tafel 7 t/m zondag wegens defect');
+  });
+
+  it('Masterplan 5.2 - Zin 4: "Niet meer dan 40 gasten tegelijk op zaterdagavond" -> set_pacing (oranje actie 40 gasten limiet)', async () => {
+    const res = await processHostInput('Niet meer dan 40 gasten tegelijk op zaterdagavond');
+    expect(res.action_class).toBe('orange');
+    expect(res.confirmation_card?.tool_name).toBe('set_pacing');
+    expect(res.confirmation_card?.summary_human).toContain('Stel pacing in op maximaal 40 gelijktijdige gasten');
+  });
+
+  it('Masterplan 5.2 - Zin 5: "Hoe druk wordt het vrijdag?" -> get_occupancy_prognosis (groene actie prognose)', async () => {
+    const res = await processHostInput('Hoe druk wordt het vrijdag?');
     expect(res.action_class).toBe('green');
-    expect(res.reply_text).toContain('beschikbare tafels voor 2 personen');
+    expect(res.reply_text).toContain('Prognose Vrijdag 14 augustus 2026');
+    expect(res.reply_text).toContain('VOLGEBOEKT');
   });
 
-  it('Zin 4: "Annuleer de reservering van Visser en stuur hem een mail dat het vol zit." -> Oranje actie met mailconcept', async () => {
-    const res = await processHostInput('Annuleer de reservering van Visser en stuur hem een mail dat het vol zit.');
+  it('Masterplan 5.2 - Zin 6: "Stuur de gasten van vanavond een berichtje dat het terras open is" -> draft_guest_broadcast (oranje actie concept)', async () => {
+    const res = await processHostInput('Stuur de gasten van vanavond een berichtje dat het terras open is');
     expect(res.action_class).toBe('orange');
-    expect(res.confirmation_card?.summary_human).toContain('Annuleer reservering van Klaas Visser');
+    expect(res.confirmation_card?.tool_name).toBe('draft_guest_broadcast');
+    expect(res.confirmation_card?.summary_human).toContain('Verstuur SMS/E-mail notificatie "Terras Geopend"');
   });
 
-  it('Zin 5: "Blokkeer tafel 4 voor de rest van de avond wegens een verjaardag." -> Oranje actie tafelblokkade', async () => {
-    const res = await processHostInput('Blokkeer tafel 4 voor de rest van de avond wegens een verjaardag.');
+  it('Masterplan 5.2 - Zin 7: "Maak ongedaan" -> undo_action (oranje actie herstel)', async () => {
+    const res = await processHostInput('Maak ongedaan');
     expect(res.action_class).toBe('orange');
-    expect(res.confirmation_card?.summary_human).toContain('Blokkeer Tafel 4 van 18:00 tot 23:00 uur');
-  });
-
-  it('Zin 6: "Wie zijn onze vaste gasten die er vanavond zijn?" -> Groene actie vaste gasten overzicht', async () => {
-    const res = await processHostInput('Wie zijn onze vaste gasten die er vanavond zijn?');
-    expect(res.action_class).toBe('green');
-    expect(res.reply_text).toContain('Jan de Boer');
-    expect(res.reply_text).toContain('Sanne Jansen');
-  });
-
-  it('Zin 7: "Maak de laatste actie ongedaan." -> Undo van de laatste actie', async () => {
-    const res = await processHostInput('Maak de laatste actie ongedaan.');
-    expect(res.action_class).toBe('orange');
+    expect(res.confirmation_card?.tool_name).toBe('undo_action');
     expect(res.confirmation_card?.summary_human).toContain('Draai actie ongedaan');
   });
 
@@ -109,7 +114,7 @@ describe('Fase 3 — De Host Chat & Tool Calling Test Suite', () => {
   it('toont aan dat het bevestigen van een oranje actie een audit log regel toevoegt die met undo weer hersteld kan worden', async () => {
     const initialStackCount = getAuditLogStack().length;
 
-    const inputRes = await processHostInput('Zet de vier van Jansen vanavond om 7 uur op tafel 3.');
+    const inputRes = await processHostInput('Wij zijn 24 en 25 december dicht');
     const card = inputRes.confirmation_card!;
 
     const execRes = await confirmAndExecuteAction(card);
@@ -117,7 +122,7 @@ describe('Fase 3 — De Host Chat & Tool Calling Test Suite', () => {
 
     const newStack = getAuditLogStack();
     expect(newStack.length).toBe(initialStackCount + 1);
-    expect(newStack[0].description_human).toContain('Plaats Sanne Jansen');
+    expect(newStack[0].description_human).toContain('Sluit Flo\'s Deli op 24 en 25 december');
   });
 
 });

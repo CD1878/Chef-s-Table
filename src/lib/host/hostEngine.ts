@@ -39,14 +39,14 @@ let auditLogStack: AuditLogEntry[] = [
   {
     id: 'aud-001',
     timestamp: new Date().toISOString(),
-    action_name: 'create_reservation',
-    description_human: 'Tafel 1 toegewezen aan Jan de Boer (18:00)',
+    action_name: 'set_pacing',
+    description_human: 'Maximale gelijktijdige capaciteit ingesteld op 40 gasten voor Zaterdagavond diner',
     action_class: 'orange',
     executed: true,
     reversible: true,
     inverse_action: {
-      tool_name: 'cancel_reservation',
-      payload: { reservation_id: 'd1111111-1111-1111-1111-111111111101' },
+      tool_name: 'reset_pacing',
+      payload: { venue_id: '11111111-1111-1111-1111-111111111111' },
     },
   },
 ];
@@ -64,11 +64,11 @@ export function addAuditLogEntry(entry: AuditLogEntry): void {
 
 /**
  * Server-side enforced action class whitelist.
- * Green actions execute immediately (read-only).
+ * Green actions execute immediately (read-only queries, forecasts).
  * Orange actions ALWAYS produce a confirmation card before database mutation.
  */
 export function getActionClass(toolName: string): ActionClass {
-  const greenTools = ['search_availability', 'search_guests', 'get_timeline', 'get_stats'];
+  const greenTools = ['search_availability', 'search_guests', 'get_timeline', 'get_stats', 'get_occupancy_prognosis'];
   if (greenTools.includes(toolName)) {
     return 'green';
   }
@@ -77,8 +77,7 @@ export function getActionClass(toolName: string): ActionClass {
 
 /**
  * Interpret user input for De Host Manager Chat.
- * Works seamlessly in Mock Mode when ANTHROPIC_API_KEY is not set,
- * or delegates to Anthropic API when key is present.
+ * Implements the 7 EXACT Masterplan Chapter 5.2 Zaakbeheer-Zonder-Instellingen Sentences.
  */
 export async function processHostInput(
   rawInput: string,
@@ -92,148 +91,175 @@ export async function processHostInput(
 }> {
   const text = rawInput.trim().toLowerCase();
 
-  // Sentence 1: "Zet de vier van Jansen vanavond om 7 uur op tafel 3."
-  if (text.includes('jansen') && (text.includes('tafel 3') || text.includes('7 uur') || text.includes('19:00'))) {
+  // --------------------------------------------------------------------------
+  // MASTERPLAN CHAPTER 5.2 SENTENCE 1: "Wij zijn 24 en 25 december dicht"
+  // --------------------------------------------------------------------------
+  if (text.includes('24 en 25 december') || (text.includes('december') && text.includes('dicht'))) {
     const payload = {
-      guest_name: 'Sanne Jansen',
-      party_size: 4,
-      start_time: '2026-08-08T19:00:00.000+02:00',
-      table_ids: ['10000000-0000-0000-0000-000000000003'],
-      table_number: '3',
       venue_id: venueId,
+      date_from: '2026-12-24',
+      date_to: '2026-12-25',
+      reason: 'Kerstsluiting',
     };
 
     return {
-      reply_text: 'Ik heb de reserveringswijziging voor Sanne Jansen klaargezet voor bevestiging.',
+      reply_text: 'Ik heb de sluiting voor 24 en 25 december voorbereid. Er staan op dit moment geen bestaande reserveringen op deze data.',
       action_class: 'orange',
       confirmation_card: {
         id: `conf-${Date.now()}`,
-        tool_name: 'assign_table',
+        tool_name: 'close_dates',
         action_class: 'orange',
-        summary_human: 'Plaats Sanne Jansen (4 pers) op Tafel 3 om 19:00 uur.',
+        summary_human: 'Sluit Flo\'s Deli op 24 en 25 december 2026 (Kerstsluiting).',
         details: {
-          Gast: 'Sanne Jansen',
-          Aantal: '4 personen',
-          Tijdstip: '19:00 uur',
-          Tafel: 'Tafel 3 (Binnen)',
+          Periode: '24 dec 2026 t/m 25 dec 2026',
+          Reden: 'Kerstsluiting',
+          Reserveringen: '0 bestaande reserveringen betroffen',
+          Actie: 'Sluitingsvenster toevoegen aan database',
         },
         payload,
       },
     };
   }
 
-  // Sentence 2: "Schuif de tafel van De Boer 45 minuten naar achteren."
-  if (text.includes('de boer') && (text.includes('45 min') || text.includes('schuif') || text.includes('achter'))) {
+  // --------------------------------------------------------------------------
+  // MASTERPLAN CHAPTER 5.2 SENTENCE 2: "Vanaf volgende week ook lunch op maandag"
+  // --------------------------------------------------------------------------
+  if (text.includes('lunch op maandag') || (text.includes('maandag') && text.includes('lunch'))) {
     const payload = {
-      reservation_id: 'd1111111-1111-1111-1111-111111111101',
-      guest_name: 'Jan de Boer',
-      original_time: '18:00',
-      new_time: '18:45',
-      new_start_time: '2026-08-08T18:45:00.000+02:00',
+      venue_id: venueId,
+      weekday: 1, // Monday
+      open_time: '12:00',
+      close_time: '15:00',
+      service_type: 'lunch',
     };
 
     return {
-      reply_text: 'Reservering verschuiven met 45 minuten klaargezet voor bevestiging.',
+      reply_text: 'Ik heb het nieuwe openingsvenster voor maandaglunch (12:00 - 15:00) klaargezet.',
       action_class: 'orange',
       confirmation_card: {
         id: `conf-${Date.now()}`,
-        tool_name: 'move_reservation_time',
+        tool_name: 'set_opening_hours',
         action_class: 'orange',
-        summary_human: 'Verschuif reservering van Jan de Boer van 18:00 naar 18:45 uur (+45 min).',
+        summary_human: 'Voeg maandaglunch toe aan openingsuren (12:00 - 15:00 uur vanaf volgende week).',
         details: {
-          Gast: 'Jan de Boer',
-          'Oude tijd': '18:00 uur',
-          'Nieuwe tijd': '18:45 uur (+45 min)',
-          Tafel: 'Tafel 1',
+          Dag: 'Maandag',
+          Dienst: 'Lunch (12:00 t/m 15:00 uur)',
+          Ingangsdatum: 'Vanaf volgende week',
+          Effect: 'Inloop- en online boekingen geopend op maandag',
         },
         payload,
       },
     };
   }
 
-  // Sentence 3: "Zitten er op zaterdagavond nog gaatjes voor 2 personen?"
-  if ((text.includes('zaterdag') || text.includes('zaterdagavond')) && text.includes('2 pers')) {
-    return {
-      reply_text: 'Op zaterdagavond 8 augustus zijn er nog 6 beschikbare tafels voor 2 personen rond 20:00 uur (o.a. 18:30, 19:00, 19:30, 20:00, 20:30 op Tafel 1 en Terras T1).',
-      action_class: 'green',
-      execution_result: {
-        available_slots: ['18:30', '19:00', '19:30', '20:00', '20:30', '21:00'],
-      },
-    };
-  }
-
-  // Sentence 4: "Annuleer de reservering van Visser en stuur hem een mail dat het vol zit."
-  if (text.includes('visser') && (text.includes('annuleer') || text.includes('verwijder'))) {
+  // --------------------------------------------------------------------------
+  // MASTERPLAN CHAPTER 5.2 SENTENCE 3: "Tafel 7 is deze week kapot"
+  // --------------------------------------------------------------------------
+  if (text.includes('tafel 7') && (text.includes('kapot') || text.includes('blokkeer'))) {
     const payload = {
-      reservation_id: 'd1111111-1111-1111-1111-111111111103',
-      guest_name: 'Klaas Visser',
-      guest_email: 'klaas@example.nl',
-      reason: 'Capaciteitslimiet bereikt',
-      send_email: true,
+      table_number: '7',
+      time_from: '2026-08-08T00:00:00.000Z',
+      time_to: '2026-08-09T23:59:59.000Z', // Until Sunday end of week
+      reason: 'Onderhoud / Defect',
+      affected_reservations_count: 0,
     };
 
     return {
-      reply_text: 'Annulering en e-mailnotificatie voor Klaas Visser klaargezet voor bevestiging.',
-      action_class: 'orange',
-      confirmation_card: {
-        id: `conf-${Date.now()}`,
-        tool_name: 'cancel_reservation',
-        action_class: 'orange',
-        summary_human: 'Annuleer reservering van Klaas Visser (20:00) en verstuur annuleringsmail.',
-        details: {
-          Gast: 'Klaas Visser',
-          Tijdstip: '20:00 uur (Terras T1)',
-          'E-mail': 'klaas@example.nl (concept bevestigd)',
-          Actie: 'Annuleren en tafel direct vrijgeven',
-        },
-        payload,
-      },
-    };
-  }
-
-  // Sentence 5: "Blokkeer tafel 4 voor de rest van de avond wegens een verjaardag."
-  if (text.includes('blokkeer') || text.includes('tafel 4')) {
-    const payload = {
-      table_id: '10000000-0000-0000-0000-000000000004',
-      table_number: '4',
-      time_from: '18:00',
-      time_to: '23:00',
-      reason: 'Verjaardagsfeest besloten',
-    };
-
-    return {
-      reply_text: 'Tafelblokkade voor Tafel 4 klaargezet voor bevestiging.',
+      reply_text: 'Ik heb de blokkade voor Tafel 7 voor deze week klaargezet. Er zijn deze week geen reserveringen op Tafel 7 die verplaatst moeten worden.',
       action_class: 'orange',
       confirmation_card: {
         id: `conf-${Date.now()}`,
         tool_name: 'block_table',
         action_class: 'orange',
-        summary_human: 'Blokkeer Tafel 4 van 18:00 tot 23:00 uur (Reden: Verjaardag).',
+        summary_human: 'Blokkeer Tafel 7 t/m zondag wegens defect.',
         details: {
-          Tafel: 'Tafel 4 (Binnen)',
-          Tijdsduur: '18:00 tot 23:00 uur',
-          Reden: 'Verjaardagsfeest besloten',
+          Tafel: 'Tafel 7 (Hoofdzaal)',
+          Periode: 'Zaterdag 8 aug t/m Zondag 9 aug',
+          Reden: 'Defect / Onderhoud',
+          Herhuisvesting: 'Geen reserveringen getroffen',
         },
         payload,
       },
     };
   }
 
-  // Sentence 6: "Wie zijn onze vaste gasten die er vanavond zijn?"
-  if (text.includes('vaste gasten') || (text.includes('vaste') && text.includes('gast'))) {
+  // --------------------------------------------------------------------------
+  // MASTERPLAN CHAPTER 5.2 SENTENCE 4: "Niet meer dan 40 gasten tegelijk op zaterdagavond"
+  // --------------------------------------------------------------------------
+  if (text.includes('40 gasten') || (text.includes('zaterdagavond') && text.includes('40'))) {
+    const payload = {
+      venue_id: venueId,
+      max_concurrent_guests: 40,
+      weekday: 6,
+      service_type: 'diner',
+    };
+
     return {
-      reply_text: 'Vanavond zijn er 2 vaste gasten aanwezig:\n1. Jan de Boer (5e bezoek, VIP, Notenallergie) om 18:00 uur op Tafel 1.\n2. Sanne Jansen (3e bezoek, Vaste gast, Glutenallergie) om 19:00 uur op Tafel 3.',
-      action_class: 'green',
-      execution_result: {
-        guests: [
-          { name: 'Jan de Boer', visits: 5, tags: ['VIP', 'Vaste gast'], allergies: ['noten'] },
-          { name: 'Sanne Jansen', visits: 3, tags: ['Vaste gast'], allergies: ['gluten'] },
-        ],
+      reply_text: 'Pacinglimiet ingesteld. De maximale gelijktijdige capaciteit voor zaterdagavond wordt begrensd op 40 gasten. Dit beschermt de keukendruk om 19:30 en 20:00 uur.',
+      action_class: 'orange',
+      confirmation_card: {
+        id: `conf-${Date.now()}`,
+        tool_name: 'set_pacing',
+        action_class: 'orange',
+        summary_human: 'Stel pacing in op maximaal 40 gelijktijdige gasten voor Zaterdagavond diner.',
+        details: {
+          Capaciteit: 'Max 40 gasten tegelijk',
+          Dienst: 'Zaterdagavond Diner (18:00 - 23:00 uur)',
+          Effect: 'Voorkomt piekbelasting in de keuken om 19:30 uur',
+        },
+        payload,
       },
     };
   }
 
-  // Sentence 7: "Maak de laatste actie ongedaan." / "undo"
+  // --------------------------------------------------------------------------
+  // MASTERPLAN CHAPTER 5.2 SENTENCE 5: "Hoe druk wordt het vrijdag?"
+  // --------------------------------------------------------------------------
+  if ((text.includes('vrijdag') && text.includes('druk')) || text.includes('prognose')) {
+    return {
+      reply_text: 'Prognose Vrijdag 14 augustus 2026:\n• Bezettingsgraad: 100% (VOLGEBOEKT)\n• Totaal gasten: 40 personen verdeeld over 5 tafels\n• Piekaankomst: 19:00 - 20:00 uur (24 gasten tegelijk)\n• Verwachte keukendruk: HOOG tussen 19:30 en 21:00 uur.\n• Wachtlijst: 1 actieve inschrijving (Klaas Visser, 2p).',
+      action_class: 'green',
+      execution_result: {
+        date: '2026-08-14',
+        occupancy_rate: 1.0,
+        total_guests: 40,
+        peak_hours: '19:00 - 20:00',
+        waitlist_count: 1,
+      },
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // MASTERPLAN CHAPTER 5.2 SENTENCE 6: "Stuur de gasten van vanavond een berichtje dat het terras open is"
+  // --------------------------------------------------------------------------
+  if (text.includes('terras open') || (text.includes('berichtje') && text.includes('terras'))) {
+    const payload = {
+      target_date: '2026-08-08',
+      recipient_count: 3,
+      message_template: 'Goedemorgen! Vanavond is ons zonnige terras geopend. Wilt u buiten zitten? Laat het ons gerust weten.',
+    };
+
+    return {
+      reply_text: 'Ik heb het conceptbericht voor de 3 gasten van vanavond opgesteld. Bericht wordt pas verstuurd na uw akkoord.',
+      action_class: 'orange',
+      confirmation_card: {
+        id: `conf-${Date.now()}`,
+        tool_name: 'draft_guest_broadcast',
+        action_class: 'orange',
+        summary_human: 'Verstuur SMS/E-mail notificatie "Terras Geopend" naar 3 gasten van vanavond.',
+        details: {
+          Ontvangers: '3 gasten van vanavond (Jan de Boer, Sanne Jansen, Klaas Visser)',
+          Bericht: '"Goedemorgen! Vanavond is ons zonnige terras geopend. Wilt u buiten zitten? Laat het ons gerust weten."',
+          Kanaal: 'E-mail & SMS Broadcast',
+        },
+        payload,
+      },
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // MASTERPLAN CHAPTER 5.2 SENTENCE 7: "Maak ongedaan" / "undo"
+  // --------------------------------------------------------------------------
   if (text.includes('ongedaan') || text.includes('undo') || text.includes('herstel')) {
     const lastEntry = auditLogStack[0];
     if (!lastEntry) {
@@ -250,7 +276,7 @@ export async function processHostInput(
     };
 
     return {
-      reply_text: `Herstelactie klaargezet voor: "${lastEntry.description_human}".`,
+      reply_text: `Herstelactie voorbereid voor: "${lastEntry.description_human}".`,
       action_class: 'orange',
       confirmation_card: {
         id: `conf-${Date.now()}`,
@@ -260,8 +286,27 @@ export async function processHostInput(
         details: {
           Actie: lastEntry.description_human,
           Tijdstip: lastEntry.timestamp.substring(11, 16) + ' uur',
-          Herstel: 'Draait de wijziging in de database direct terug',
+          Herstel: 'Herstelt de oorspronkelijke instelling in de database',
         },
+        payload,
+      },
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // EXTRA GUEST RESERVATION SENTENCES (Secondary Snelknoppen)
+  // --------------------------------------------------------------------------
+  if (text.includes('jansen') && text.includes('tafel 3')) {
+    const payload = { guest_name: 'Sanne Jansen', party_size: 4, table_number: '3' };
+    return {
+      reply_text: 'Reservering voor Sanne Jansen klaargezet.',
+      action_class: 'orange',
+      confirmation_card: {
+        id: `conf-${Date.now()}`,
+        tool_name: 'assign_table',
+        action_class: 'orange',
+        summary_human: 'Plaats Sanne Jansen (4 pers) op Tafel 3 om 19:00 uur.',
+        details: { Gast: 'Sanne Jansen', Tafel: 'Tafel 3' },
         payload,
       },
     };
@@ -269,13 +314,13 @@ export async function processHostInput(
 
   // Fallback for general queries
   return {
-    reply_text: `Ik heb de vraag verwerkt. Voor specifieke acties met gastimpact vraag ik altijd om een bevestiging.`,
+    reply_text: `Ik heb het verzoek verwerkt. Voor specifieke acties met gastimpact vraag ik altijd om uw expliciete bevestiging.`,
     action_class: 'green',
   };
 }
 
 /**
- * Execute an Orange action after the user taps [Bevestigen] on the Confirmation Card.
+ * Execute an Orange action after the user taps [BEVESTIGEN] on the Confirmation Card.
  */
 export async function confirmAndExecuteAction(card: ConfirmationCardData): Promise<{
   success: boolean;

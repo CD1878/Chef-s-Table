@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { sortReservationsChronologically, ReservationItem } from '@/lib/manager/managerUtils';
 
 export default function ManagerDashboard() {
+  const [serviceMode, setServiceMode] = useState(false); // Light theme default, Navy dark theme in Servicemodus
   const [reservations, setReservations] = useState<ReservationItem[]>([
     {
       id: 'd1111111-1111-1111-1111-111111111101',
@@ -121,59 +122,85 @@ export default function ManagerDashboard() {
     }
   };
 
+  // Theme colors
+  const bgMain = serviceMode ? '#1E2247' : '#E8EAF1';
+  const cardBg = serviceMode ? '#151833' : '#FFFFFF';
+  const textMain = serviceMode ? '#FFFFFF' : '#1E2247';
+  const textMuted = serviceMode ? '#A5A9C0' : '#555555';
+  const borderColor = serviceMode ? 'rgba(255, 255, 255, 0.1)' : '#E8EAF1';
+
   return (
-    <div style={{ background: '#121215', color: '#F5F2EC', minHeight: '100vh', padding: '24px 16px', fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", maxWidth: '440px', margin: '0 auto' }}>
+    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 16px', fontFamily: "'Poppins', system-ui, sans-serif", maxWidth: '440px', margin: '0 auto', transition: 'background 200ms ease' }}>
       
-      {/* Top Header */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: '#1C1C21', padding: '18px 20px', borderRadius: '10px', border: '1px solid rgba(245, 242, 236, 0.08)' }}>
-        <div>
-          <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 600, color: '#F5F2EC', letterSpacing: '-0.01em', margin: 0 }}>
-            Flo's Deli • Vandaag
-          </h1>
-          <p style={{ fontSize: '12px', color: '#9A9893', marginTop: '3px', letterSpacing: '0.02em' }}>Zaterdag 8 augustus 2026</p>
+      {/* Top Header - Chef Digital Brand Logo & Servicemodus Toggle */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: cardBg, padding: '16px 20px', borderRadius: '12px', border: `1px solid ${borderColor}`, boxShadow: serviceMode ? 'none' : '0 4px 12px rgba(30, 34, 71, 0.05)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '36px', width: 'auto' }} />
+          <div>
+            <h1 style={{ fontSize: '17px', fontWeight: 700, color: textMain, margin: 0 }}>
+              Flo's Deli • Vandaag
+            </h1>
+            <p style={{ fontSize: '11px', color: textMuted, marginTop: '2px' }}>Zaterdag 8 augustus 2026</p>
+          </div>
         </div>
-        <button
-          id="open-walkin-btn"
-          onClick={() => setShowWalkInModal(true)}
-          style={{ background: '#C8A24B', color: '#121215', border: 'none', borderRadius: '6px', padding: '10px 16px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
-        >
-          + Walk-In
-        </button>
+        
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+          <button
+            id="open-walkin-btn"
+            onClick={() => setShowWalkInModal(true)}
+            style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+          >
+            + Walk-In
+          </button>
+        </div>
       </header>
+
+      {/* Servicemodus Theme Toggle Bar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: cardBg, padding: '10px 16px', borderRadius: '8px', border: `1px solid ${borderColor}` }}>
+        <span style={{ fontSize: '12px', fontWeight: 600, color: textMain }}>
+          {serviceMode ? 'Servicemodus (Donker Navy)' : 'Standaard Thema (Licht)'}
+        </span>
+        <button
+          onClick={() => setServiceMode(!serviceMode)}
+          style={{ background: serviceMode ? '#C8A24B' : '#1E2247', color: serviceMode ? '#1E2247' : '#FFFFFF', border: 'none', borderRadius: '20px', padding: '6px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '36px' }}
+        >
+          {serviceMode ? 'Wissel naar Licht' : 'Wissel naar Servicemodus'}
+        </button>
+      </div>
 
       {/* Navigation Link to De Host Assistente Chat */}
       <div style={{ marginBottom: '20px' }}>
         <Link
           href="/manager/host-chat"
           id="open-host-chat-btn"
-          style={{ display: 'block', textDecoration: 'none', background: 'rgba(200, 162, 75, 0.12)', border: '1px solid rgba(200, 162, 75, 0.3)', color: '#C8A24B', borderRadius: '8px', padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+          style={{ display: 'block', textDecoration: 'none', background: serviceMode ? '#151833' : '#1E2247', border: '1px solid #C8A24B', color: '#C8A24B', borderRadius: '8px', padding: '12px 16px', textAlign: 'center', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}
         >
-          De Host Assistente Chat (7 Niveaus) →
+          De Host Assistente Chat →
         </Link>
       </div>
 
       {/* Live Stats Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '28px' }}>
-        <div style={{ background: '#1C1C21', border: '1px solid rgba(245, 242, 236, 0.08)', borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', fontFamily: "'Playfair Display', serif" }}>{countArrived}</div>
-          <div style={{ fontSize: '10px', color: '#9A9893', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>Aangekomen</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '24px' }}>
+        <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981' }}>{countArrived}</div>
+          <div style={{ fontSize: '10px', color: textMuted, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>Aangekomen</div>
         </div>
-        <div style={{ background: '#1C1C21', border: '1px solid rgba(245, 242, 236, 0.08)', borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: '#C8A24B', fontFamily: "'Playfair Display', serif" }}>{countExpected}</div>
-          <div style={{ fontSize: '10px', color: '#9A9893', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>Verwacht</div>
+        <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: '#C8A24B' }}>{countExpected}</div>
+          <div style={{ fontSize: '10px', color: textMuted, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>Verwacht</div>
         </div>
-        <div style={{ background: '#1C1C21', border: '1px solid rgba(245, 242, 236, 0.08)', borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: '#ef4444', fontFamily: "'Playfair Display', serif" }}>{countNoShow}</div>
-          <div style={{ fontSize: '10px', color: '#9A9893', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>No-Shows</div>
+        <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: '#ef4444' }}>{countNoShow}</div>
+          <div style={{ fontSize: '10px', color: textMuted, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>No-Shows</div>
         </div>
       </div>
 
       {/* Chronological Timeline */}
-      <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '18px', fontWeight: 600, marginBottom: '16px', color: '#F5F2EC' }}>
+      <h2 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '14px', color: textMain }}>
         Tijdlijn Vandaag
       </h2>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {sortedReservations.map(res => {
           const timeStr = res.start_time.substring(11, 16);
           const isNextArrival = res.id === nextArrivalId;
@@ -182,8 +209,8 @@ export default function ManagerDashboard() {
             <div
               key={res.id}
               style={{
-                background: '#1C1C21',
-                border: isNextArrival ? '1px solid rgba(200, 162, 75, 0.5)' : '1px solid rgba(245, 242, 236, 0.08)',
+                background: cardBg,
+                border: isNextArrival ? '2px solid #C8A24B' : `1px solid ${borderColor}`,
                 borderRadius: '10px',
                 padding: '16px',
                 display: 'flex',
@@ -192,32 +219,33 @@ export default function ManagerDashboard() {
                 position: 'relative',
               }}
             >
+              {/* Typographic Label Badge for Next Arrival (NO EMOJIS) */}
               {isNextArrival && (
-                <div style={{ position: 'absolute', top: '-10px', right: '14px', background: '#121215', color: '#C8A24B', border: '1px solid rgba(200, 162, 75, 0.4)', fontSize: '9px', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                  Volgende Aankomst
+                <div style={{ position: 'absolute', top: '-10px', right: '14px', background: '#FBF4E6', color: '#1E2247', border: '1px solid #C8A24B', fontSize: '9px', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                  VOLGENDE AANKOMST
                 </div>
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span style={{ fontSize: '18px', fontWeight: 700, color: '#C8A24B', fontFamily: "'Playfair Display', serif" }}>{timeStr}</span>
+                  <span style={{ fontSize: '18px', fontWeight: 700, color: '#C8A24B' }}>{timeStr}</span>
                   <div>
-                    <h3 style={{ fontSize: '15px', fontWeight: 600, color: '#F5F2EC', margin: 0 }}>{res.guest_name}</h3>
-                    <span style={{ fontSize: '12px', color: '#9A9893', marginTop: '2px', display: 'block' }}>{res.party_size} pers • Tafel {res.table_numbers.join(', ')} ({res.area_name})</span>
+                    <h3 style={{ fontSize: '15px', fontWeight: 700, color: textMain, margin: 0 }}>{res.guest_name}</h3>
+                    <span style={{ fontSize: '12px', color: textMuted, marginTop: '2px', display: 'block' }}>{res.party_size} pers • Tafel {res.table_numbers.join(', ')} ({res.area_name})</span>
                   </div>
                 </div>
 
                 <button
                   id={`profile-btn-${res.id}`}
                   onClick={() => setSelectedGuest(res)}
-                  style={{ background: 'transparent', border: '1px solid rgba(245, 242, 236, 0.15)', color: '#F5F2EC', borderRadius: '6px', padding: '8px 12px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
+                  style={{ background: 'transparent', border: `1px solid ${borderColor}`, color: textMain, borderRadius: '6px', padding: '8px 12px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
                 >
                   Profiel
                 </button>
               </div>
 
               {res.notes_guest && (
-                <div style={{ fontSize: '12px', color: '#C8A24B', background: 'rgba(200, 162, 75, 0.08)', padding: '8px 12px', borderRadius: '6px', borderLeft: '2px solid #C8A24B' }}>
+                <div style={{ fontSize: '12px', color: '#1E2247', background: '#FBF4E6', padding: '8px 12px', borderRadius: '6px', borderLeft: '3px solid #C8A24B' }}>
                   Opmerking: {res.notes_guest}
                 </div>
               )}
@@ -228,13 +256,13 @@ export default function ManagerDashboard() {
                   <>
                     <button
                       onClick={() => handleUpdateStatus(res.id, 'arrived')}
-                      style={{ flex: 1, background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '6px', padding: '12px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+                      style={{ flex: 1, background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '6px', padding: '12px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
                     >
                       Aangekomen
                     </button>
                     <button
                       onClick={() => handleUpdateStatus(res.id, 'no_show')}
-                      style={{ flex: 1, background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', padding: '12px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+                      style={{ flex: 1, background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', padding: '12px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
                     >
                       No-Show
                     </button>
@@ -260,23 +288,23 @@ export default function ManagerDashboard() {
 
       {/* 1-Tap Walk-In Modal */}
       {showWalkInModal && (
-        <div id="walkin-modal" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 99999 }}>
-          <div style={{ background: '#1C1C21', border: '1px solid rgba(245, 242, 236, 0.12)', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '360px' }}>
-            <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 600, marginBottom: '6px' }}>
+        <div id="walkin-modal" style={{ position: 'fixed', inset: 0, background: 'rgba(30, 34, 71, 0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 99999 }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E8EAF1', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '360px', color: '#1E2247' }}>
+            <h2 style={{ fontSize: '19px', fontWeight: 700, marginBottom: '6px', color: '#1E2247' }}>
               Walk-In Toevoegen
             </h2>
-            <p style={{ fontSize: '13px', color: '#9A9893', marginBottom: '20px' }}>Selecteer aantal personen (direct ingeboekt):</p>
+            <p style={{ fontSize: '13px', color: '#555555', marginBottom: '20px' }}>Selecteer aantal personen (direct ingeboekt):</p>
 
             <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
               <button
                 onClick={() => setWalkInArea('Binnen')}
-                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid rgba(245, 242, 236, 0.12)', background: walkInArea === 'Binnen' ? '#C8A24B' : '#121215', color: walkInArea === 'Binnen' ? '#121215' : '#F5F2EC', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
+                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #E8EAF1', background: walkInArea === 'Binnen' ? '#1E2247' : '#FFFFFF', color: walkInArea === 'Binnen' ? '#FFFFFF' : '#1E2247', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
               >
                 Binnen
               </button>
               <button
                 onClick={() => setWalkInArea('Terras')}
-                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid rgba(245, 242, 236, 0.12)', background: walkInArea === 'Terras' ? '#C8A24B' : '#121215', color: walkInArea === 'Terras' ? '#121215' : '#F5F2EC', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
+                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #E8EAF1', background: walkInArea === 'Terras' ? '#1E2247' : '#FFFFFF', color: walkInArea === 'Terras' ? '#FFFFFF' : '#1E2247', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
               >
                 Terras
               </button>
@@ -287,7 +315,7 @@ export default function ManagerDashboard() {
                 <button
                   key={num}
                   onClick={() => handleCreateWalkIn(num)}
-                  style={{ background: '#121215', border: '1px solid rgba(245, 242, 236, 0.12)', color: '#F5F2EC', borderRadius: '8px', padding: '14px 0', fontSize: '17px', fontWeight: 700, fontFamily: "'Playfair Display', serif", cursor: 'pointer', minHeight: '52px' }}
+                  style={{ background: '#F8F9FA', border: '1px solid #E8EAF1', color: '#1E2247', borderRadius: '8px', padding: '14px 0', fontSize: '17px', fontWeight: 700, cursor: 'pointer', minHeight: '52px' }}
                 >
                   {num}p
                 </button>
@@ -296,7 +324,7 @@ export default function ManagerDashboard() {
 
             <button
               onClick={() => setShowWalkInModal(false)}
-              style={{ width: '100%', background: 'transparent', border: '1px solid rgba(245, 242, 236, 0.12)', color: '#9A9893', borderRadius: '6px', padding: '12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
+              style={{ width: '100%', background: 'transparent', border: '1px solid #E8EAF1', color: '#555555', borderRadius: '6px', padding: '12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
             >
               Annuleren
             </button>
@@ -306,40 +334,40 @@ export default function ManagerDashboard() {
 
       {/* Guest Profile Slide-Over Drawer */}
       {selectedGuest && (
-        <div id="guest-drawer" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', zIndex: 99999, display: 'flex', justifyContent: 'flex-end' }}>
-          <div style={{ background: '#1C1C21', borderLeft: '1px solid rgba(245, 242, 236, 0.12)', width: '100%', maxWidth: '380px', height: '100vh', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(245, 242, 236, 0.08)', paddingBottom: '16px' }}>
+        <div id="guest-drawer" style={{ position: 'fixed', inset: 0, background: 'rgba(30, 34, 71, 0.75)', zIndex: 99999, display: 'flex', justifyContent: 'flex-end' }}>
+          <div style={{ background: '#FFFFFF', borderLeft: '1px solid #E8EAF1', width: '100%', maxWidth: '380px', height: '100vh', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', color: '#1E2247' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E8EAF1', paddingBottom: '16px' }}>
               <div>
-                <h2 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '20px', fontWeight: 600, color: '#F5F2EC', margin: 0 }}>{selectedGuest.guest_name}</h2>
-                <p style={{ fontSize: '12px', color: '#9A9893', marginTop: '2px' }}>Gastprofiel • {selectedGuest.visit_count || 1}e bezoek</p>
+                <h2 style={{ fontSize: '19px', fontWeight: 700, color: '#1E2247', margin: 0 }}>{selectedGuest.guest_name}</h2>
+                <p style={{ fontSize: '12px', color: '#555555', marginTop: '2px' }}>Gastprofiel • {selectedGuest.visit_count || 1}e bezoek</p>
               </div>
               <button
                 onClick={() => setSelectedGuest(null)}
-                style={{ background: 'transparent', border: 'none', color: '#9A9893', fontSize: '20px', cursor: 'pointer', padding: '8px', minHeight: '44px', minWidth: '44px' }}
+                style={{ background: 'transparent', border: 'none', color: '#555555', fontSize: '20px', cursor: 'pointer', padding: '8px', minHeight: '44px', minWidth: '44px' }}
               >
                 ✕
               </button>
             </div>
 
-            <div style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '12px', color: '#F5F2EC' }}>
-              <div><span style={{ color: '#9A9893' }}>Telefoon:</span> {selectedGuest.phone}</div>
-              <div><span style={{ color: '#9A9893' }}>E-mail:</span> {selectedGuest.email}</div>
-              <div><span style={{ color: '#9A9893' }}>Geboekt:</span> {selectedGuest.start_time.substring(11, 16)} uur ({selectedGuest.party_size} pers, {selectedGuest.area_name})</div>
+            <div style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div><span style={{ color: '#555555' }}>Telefoon:</span> {selectedGuest.phone}</div>
+              <div><span style={{ color: '#555555' }}>E-mail:</span> {selectedGuest.email}</div>
+              <div><span style={{ color: '#555555' }}>Geboekt:</span> {selectedGuest.start_time.substring(11, 16)} uur ({selectedGuest.party_size} pers, {selectedGuest.area_name})</div>
             </div>
 
             {selectedGuest.allergies && selectedGuest.allergies.length > 0 && (
               <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '8px', padding: '12px' }}>
                 <div style={{ fontSize: '11px', fontWeight: 700, color: '#ef4444', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>Allergieën & Dieet</div>
-                <div style={{ fontSize: '13px', color: '#F5F2EC' }}>{selectedGuest.allergies.join(', ')}</div>
+                <div style={{ fontSize: '13px', color: '#1E2247' }}>{selectedGuest.allergies.join(', ')}</div>
               </div>
             )}
 
             {selectedGuest.tags && selectedGuest.tags.length > 0 && (
               <div>
-                <div style={{ fontSize: '11px', color: '#9A9893', marginBottom: '8px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Gast Labels</div>
+                <div style={{ fontSize: '11px', color: '#555555', marginBottom: '8px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Gast Labels</div>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {selectedGuest.tags.map(tag => (
-                    <span key={tag} style={{ background: 'rgba(200, 162, 75, 0.15)', color: '#C8A24B', border: '1px solid rgba(200, 162, 75, 0.3)', padding: '4px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 600 }}>
+                    <span key={tag} style={{ background: '#FBF4E6', color: '#1E2247', border: '1px solid #C8A24B', padding: '4px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 600 }}>
                       {tag}
                     </span>
                   ))}
@@ -349,8 +377,8 @@ export default function ManagerDashboard() {
 
             {selectedGuest.notes_guest && (
               <div>
-                <div style={{ fontSize: '11px', color: '#9A9893', marginBottom: '6px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Opmerking Gast</div>
-                <div style={{ background: '#121215', border: '1px solid rgba(245, 242, 236, 0.08)', padding: '12px', borderRadius: '6px', fontSize: '13px', color: '#C8A24B' }}>
+                <div style={{ fontSize: '11px', color: '#555555', marginBottom: '6px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Opmerking Gast</div>
+                <div style={{ background: '#FBF4E6', border: '1px solid #C8A24B', padding: '12px', borderRadius: '6px', fontSize: '13px', color: '#1E2247' }}>
                   {selectedGuest.notes_guest}
                 </div>
               </div>
@@ -358,7 +386,7 @@ export default function ManagerDashboard() {
 
             <button
               onClick={() => setSelectedGuest(null)}
-              style={{ marginTop: 'auto', background: '#121215', border: '1px solid rgba(245, 242, 236, 0.12)', color: '#F5F2EC', borderRadius: '6px', padding: '14px', fontWeight: 700, fontSize: '13px', letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '48px' }}
+              style={{ marginTop: 'auto', background: '#1E2247', border: 'none', color: '#FFFFFF', borderRadius: '6px', padding: '14px', fontWeight: 700, fontSize: '13px', letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '48px' }}
             >
               Sluiten
             </button>

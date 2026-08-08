@@ -59,7 +59,7 @@ describe('Fase 1 — Gastwidget & API Security Test Suite', () => {
       guest_name: 'Test Gast',
       guest_email: 'echte_gast_prive@gmail.com', // Original guest address
       venue_name: "Flo's Deli",
-      date_formatted: '2026-08-14',
+      date_iso: '2026-08-14',
       time_formatted: '18:00',
       party_size: 2,
       reservation_id: 'res-test-123',

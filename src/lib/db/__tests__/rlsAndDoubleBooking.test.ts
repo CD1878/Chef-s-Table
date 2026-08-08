@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { generateSeedData } from '../seedData';
 
-describe('Real PostgreSQL RLS Multi-Tenant & Transactional Exclusion Constraint Tests', () => {
+describe('Real PostgreSQL Auth RLS, Status Sync Trigger & Exclusion Constraint Tests', () => {
   let db: PGlite;
   const seed = generateSeedData();
   const clientA = seed.clients[0]; // 'flos-deli'
@@ -23,16 +23,18 @@ describe('Real PostgreSQL RLS Multi-Tenant & Transactional Exclusion Constraint 
     const sql = fs.readFileSync(migrationPath, 'utf-8');
     await db.exec(sql);
 
-    // 2. Create non-superuser role for RLS policy enforcement
+    // 2. Create authenticated role for Supabase Auth JWT simulation and grant schema auth permissions
     await db.exec(`
       DO $$ 
       BEGIN
-        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated_user') THEN
-          CREATE ROLE authenticated_user NOLOGIN;
+        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated') THEN
+          CREATE ROLE authenticated NOLOGIN;
         END IF;
       END $$;
-      GRANT USAGE ON SCHEMA public TO authenticated_user;
-      GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated_user;
+      GRANT USAGE ON SCHEMA public TO authenticated;
+      GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+      GRANT USAGE ON SCHEMA auth TO authenticated;
+      GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO authenticated;
     `);
 
     // 3. Insert seed data into real Postgres as superuser
@@ -86,20 +88,26 @@ describe('Real PostgreSQL RLS Multi-Tenant & Transactional Exclusion Constraint 
     }
   });
 
-  it('toont aan dat ECHTE Postgres RLS cross-tenant reads ALTIJD 0 rijen oplevert', async () => {
-    // Switch role to authenticated_user and set Tenant A session settings
+  // --- SUPABASE AUTH JWT RLS TESTS ---
+  it('toont aan dat ECHTE Postgres Supabase Auth JWT RLS cross-tenant reads ALTIJD 0 rijen oplevert', async () => {
+    // Simulate Supabase authenticated user session with JWT app_metadata claim containing client_id = 'flos-deli'
+    const jwtClaims = JSON.stringify({
+      sub: '91111111-1111-1111-1111-111111111111',
+      role: 'authenticated',
+      app_metadata: { client_id: clientA.id },
+    });
+
     await db.exec(`
-      SET ROLE authenticated_user;
-      SET app.current_client_id = '${clientA.id}';
-      SET app.current_venue_id = '${venueA.id}';
+      SET ROLE authenticated;
+      SET request.jwt.claims = '${jwtClaims}';
     `);
 
-    // 1. Query clients table under Tenant A session -> yields ONLY clientA
+    // 1. Query clients table -> yields ONLY clientA ('flos-deli')
     const clientRes = await db.query<{ id: string }>('SELECT id FROM clients;');
     expect(clientRes.rows).toHaveLength(1);
     expect(clientRes.rows[0].id).toBe(clientA.id);
 
-    // 2. Query reservations table under Tenant A session -> yields ONLY venueA reservations
+    // 2. Query reservations table -> yields ONLY venueA reservations
     const resRes = await db.query<{ venue_id: string }>('SELECT venue_id FROM reservations;');
     expect(resRes.rows.length).toBeGreaterThan(0);
     expect(resRes.rows.every((r) => r.venue_id === venueA.id)).toBe(true);
@@ -111,15 +119,18 @@ describe('Real PostgreSQL RLS Multi-Tenant & Transactional Exclusion Constraint 
     expect(crossTenantTables.rows).toHaveLength(0);
   });
 
-  it('toont aan dat ECHTE Postgres RLS cross-tenant writes ALTIJD geweigerd worden', async () => {
-    // Switch role to authenticated_user and set Tenant A session settings
+  it('toont aan dat ECHTE Postgres Supabase Auth JWT RLS cross-tenant writes ALTIJD geweigerd worden', async () => {
+    const jwtClaims = JSON.stringify({
+      sub: '91111111-1111-1111-1111-111111111111',
+      role: 'authenticated',
+      app_metadata: { client_id: clientA.id },
+    });
+
     await db.exec(`
-      SET ROLE authenticated_user;
-      SET app.current_client_id = '${clientA.id}';
-      SET app.current_venue_id = '${venueA.id}';
+      SET ROLE authenticated;
+      SET request.jwt.claims = '${jwtClaims}';
     `);
 
-    // Tenant A tries to insert a reservation belonging to Tenant B's venue
     let insertFailed = false;
     let errorMessage = '';
     try {
@@ -135,23 +146,58 @@ describe('Real PostgreSQL RLS Multi-Tenant & Transactional Exclusion Constraint 
       errorMessage = err.message;
     }
 
-    console.log('REAL POSTGRES RLS WRITE REJECTION ERROR:', errorMessage);
+    console.log('REAL POSTGRES SUPABASE AUTH RLS REJECTION ERROR:', errorMessage);
     expect(insertFailed).toBe(true);
     expect(errorMessage).toMatch(/new row violates row-level security policy|RLS/i);
-
-    // Querying reservations for venueB yields 0 rows
-    const verifyCrossTenant = await db.query(`SELECT * FROM reservations WHERE venue_id = '${venueB.id}';`);
-    expect(verifyCrossTenant.rows).toHaveLength(0);
   });
 
-  it('toont aan dat 2 ECHTE parallelle calls naar create_reservation_transactional (Promise.all) resulteren in 1 succes en 1 Postgres constraint-fout', async () => {
+  // --- DIRECT EXCLUSION CONSTRAINT TEST (BYPASSING RPC) ---
+  it('toont aan dat een DIRECTE insert in reservation_tables (die de RPC omzeilt) de NATIVE Postgres exclusion constraint fout veroorzaakt', async () => {
+    const tableId = seed.tables[0].id; // Table 1 of Flo's Deli
+    const resId1 = 'd1111111-1111-1111-1111-111111111111';
+    const resId2 = 'd2222222-2222-2222-2222-222222222222';
+
+    // Direct INSERT #1 into reservation_tables for Table 1 (18:00 - 19:30 on 2026-08-28)
+    await db.query(`
+      INSERT INTO reservation_tables (reservation_id, venue_id, table_id, booking_range, status)
+      VALUES (
+        '${resId1}', '${venueA.id}', '${tableId}', 
+        tstzrange('2026-08-28 18:00:00+02'::timestamptz, '2026-08-28 19:30:00+02'::timestamptz, '[)'), 
+        'confirmed'
+      );
+    `);
+
+    // Direct INSERT #2 into reservation_tables for the SAME Table 1 overlapping (18:30 - 20:00)
+    let directInsertFailed = false;
+    let nativePostgresError = '';
+
+    try {
+      await db.query(`
+        INSERT INTO reservation_tables (reservation_id, venue_id, table_id, booking_range, status)
+        VALUES (
+          '${resId2}', '${venueA.id}', '${tableId}', 
+          tstzrange('2026-08-28 18:30:00+02'::timestamptz, '2026-08-28 20:00:00+02'::timestamptz, '[)'), 
+          'confirmed'
+        );
+      `);
+    } catch (err: any) {
+      directInsertFailed = true;
+      nativePostgresError = err.message;
+    }
+
+    console.log('NATIVE POSTGRES DIRECT EXCLUSION CONSTRAINT ERROR:', nativePostgresError);
+    expect(directInsertFailed).toBe(true);
+    expect(nativePostgresError).toContain('conflicting key value violates exclusion constraint "no_overlapping_table_bookings"');
+  });
+
+  // --- RPC TRANSACTIONAL DOUBLE-BOOKING TEST ---
+  it('toont aan dat 2 ECHTE parallelle RPC-calls naar create_reservation_transactional (Promise.all) resulteren in 1 succes en 1 RPC constraint-fout', async () => {
     const tableId = seed.tables[0].id;
     const guestId = seed.guests[0].id;
 
     const startTime = '2026-08-25T18:00:00.000+02:00';
     const endTime = '2026-08-25T19:30:00.000+02:00';
 
-    // Parallel overlapping call parameters for the exact same table at 18:30 - 20:00
     const call1 = db.query(
       'SELECT create_reservation_transactional($1, $2, $3::timestamptz, $4::timestamptz, $5, $6::uuid[], $7, $8, $9)',
       [venueA.id, guestId, startTime, endTime, 2, [tableId], 'widget', null, null]
@@ -162,23 +208,57 @@ describe('Real PostgreSQL RLS Multi-Tenant & Transactional Exclusion Constraint 
       [venueA.id, guestId, '2026-08-25T18:30:00.000+02:00', '2026-08-25T20:00:00.000+02:00', 2, [tableId], 'widget', null, null]
     );
 
-    // Execute parallel calls using Promise.allSettled
     const results = await Promise.allSettled([call1, call2Overlapping]);
-
     const fulfilled = results.filter((r) => r.status === 'fulfilled');
     const rejected = results.filter((r) => r.status === 'rejected');
 
-    console.log('REAL POSTGRES PARALLEL CALL RESULTS:');
-    console.log('Fulfilled count:', fulfilled.length);
-    console.log('Rejected count:', rejected.length);
-    if (rejected.length > 0) {
-      console.log('RAW POSTGRES ERROR MESSAGE:', (rejected[0] as PromiseRejectedResult).reason.message);
-    }
-
-    // Exactly 1 must succeed and 1 must fail with DB exclusion constraint violation!
     expect(fulfilled).toHaveLength(1);
     expect(rejected).toHaveLength(1);
     const postgresErrorMessage = (rejected[0] as PromiseRejectedResult).reason.message;
-    expect(postgresErrorMessage).toMatch(/DOUBLE_BOOKING_PREVENTED|exclusion|no_overlapping_table_bookings/i);
+    expect(postgresErrorMessage).toContain('DOUBLE_BOOKING_PREVENTED');
+  });
+
+  // --- STATUS SYNC TRIGGER & CANCELLATION RELEASE TEST ---
+  it('toont aan dat de Postgres trigger reservation_tables.status synchroniseert en de tafel direct vrijgeeft bij annulering', async () => {
+    const tableId = seed.tables[0].id; // Table 1
+    const guestId = seed.guests[0].id;
+
+    const startTime = '2026-08-29T18:00:00.000+02:00';
+    const endTime = '2026-08-29T19:30:00.000+02:00';
+
+    // 1. Create a reservation on Table 1 via RPC
+    const resIdRes = await db.query<{ create_reservation_transactional: string }>(
+      'SELECT create_reservation_transactional($1, $2, $3::timestamptz, $4::timestamptz, $5, $6::uuid[], $7, $8, $9)',
+      [venueA.id, guestId, startTime, endTime, 2, [tableId], 'widget', null, null]
+    );
+    const reservationId = resIdRes.rows[0].create_reservation_transactional;
+
+    // Verify initial status in reservation_tables is 'confirmed'
+    const rtBefore = await db.query<{ status: string }>(
+      `SELECT status FROM reservation_tables WHERE reservation_id = '${reservationId}';`
+    );
+    expect(rtBefore.rows[0].status).toBe('confirmed');
+
+    // 2. Cancel the reservation in reservations table
+    await db.query(`
+      UPDATE reservations SET status = 'cancelled' WHERE id = '${reservationId}';
+    `);
+
+    // Verify the Postgres trigger automatically updated reservation_tables.status to 'cancelled'
+    const rtAfter = await db.query<{ status: string }>(
+      `SELECT status FROM reservation_tables WHERE reservation_id = '${reservationId}';`
+    );
+    expect(rtAfter.rows[0].status).toBe('cancelled');
+
+    // 3. Now insert a NEW reservation for the EXACT SAME table and time range!
+    // Since status is 'cancelled', the WHERE (status NOT IN ('cancelled', 'no_show')) exclusion constraint ignores it,
+    // allowing the table to be booked immediately!
+    const newResCall = await db.query(
+      'SELECT create_reservation_transactional($1, $2, $3::timestamptz, $4::timestamptz, $5, $6::uuid[], $7, $8, $9)',
+      [venueA.id, guestId, startTime, endTime, 2, [tableId], 'widget', null, null]
+    );
+
+    expect(newResCall.rows).toHaveLength(1);
+    console.log('SUCCESSFULLY RE-BOOKED CANCELLED TABLE WITHOUT CONFLICT!');
   });
 });

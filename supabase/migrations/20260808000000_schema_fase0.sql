@@ -1,6 +1,45 @@
--- Supabase Migration: Fase 0 Schema with DB-level Exclusion Constraint & RLS
+-- Supabase Migration: Fase 0 Schema with DB-level Exclusion Constraint, Auth JWT RLS & Status Sync Trigger
+
 -- Extension required for exclusion constraints on scalar + range types
 CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+--------------------------------------------------------------------------------
+-- ARCHITECTURE NOTE: TENANT SECURITY & RLS MODEL
+-- The public guest widget API operates via Edge Functions / API routes using the Supabase
+-- service_role key, which by design bypasses Row Level Security (RLS).
+-- Tenant isolation for public widget requests is strictly enforced at the Edge Function
+-- validation layer (Zod schemas & verified client_id/venue_id parameters).
+-- RLS serves as the second line of defense for authenticated manager PWA sessions,
+-- validating access via standard Supabase Auth JWT claims (auth.jwt() -> 'app_metadata' ->> 'client_id').
+--------------------------------------------------------------------------------
+
+-- Supabase Auth Schema stub (for local Postgres execution)
+CREATE SCHEMA IF NOT EXISTS auth;
+
+CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid AS $$
+  SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid;
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION auth.jwt() RETURNS jsonb AS $$
+  SELECT NULLIF(current_setting('request.jwt.claims', true), '')::jsonb;
+$$ LANGUAGE sql STABLE;
+
+CREATE OR REPLACE FUNCTION get_jwt_client_id() RETURNS TEXT AS $$
+  SELECT (auth.jwt() -> 'app_metadata' ->> 'client_id');
+$$ LANGUAGE sql STABLE;
+
+-- Grant usage on auth functions to authenticated & anon roles
+DO $$ 
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated') THEN
+    GRANT USAGE ON SCHEMA auth TO authenticated;
+    GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO authenticated;
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN
+    GRANT USAGE ON SCHEMA auth TO anon;
+    GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA auth TO anon;
+  END IF;
+END $$;
 
 -- 1. Clients
 CREATE TABLE IF NOT EXISTS clients (
@@ -137,6 +176,28 @@ ALTER TABLE reservation_tables ADD CONSTRAINT no_overlapping_table_bookings
     booking_range WITH &&
   ) WHERE (status NOT IN ('cancelled', 'no_show'));
 
+--------------------------------------------------------------------------------
+-- POSTGRES TRIGGER: SYNCHRONIZE RESERVATION_TABLES STATUS
+--------------------------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION sync_reservation_table_status()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF (OLD.status IS DISTINCT FROM NEW.status) THEN
+    UPDATE reservation_tables
+    SET status = NEW.status
+    WHERE reservation_id = NEW.id;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_sync_reservation_table_status ON reservations;
+CREATE TRIGGER trg_sync_reservation_table_status
+  AFTER UPDATE OF status ON reservations
+  FOR EACH ROW
+  EXECUTE FUNCTION sync_reservation_table_status();
+
 -- 11. Waitlist Entries
 CREATE TABLE IF NOT EXISTS waitlist_entries (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -188,7 +249,7 @@ CREATE TABLE IF NOT EXISTS proactive_cards (
 );
 
 --------------------------------------------------------------------------------
--- ROW LEVEL SECURITY (RLS) POLICIES WITH FORCE ROW LEVEL SECURITY
+-- ROW LEVEL SECURITY (RLS) POLICIES USING SUPABASE AUTH JWT CLAIMS
 --------------------------------------------------------------------------------
 
 ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
@@ -233,85 +294,76 @@ ALTER TABLE ai_actions FORCE ROW LEVEL SECURITY;
 ALTER TABLE proactive_cards ENABLE ROW LEVEL SECURITY;
 ALTER TABLE proactive_cards FORCE ROW LEVEL SECURITY;
 
--- Helper RLS functions: reads session setting app.current_client_id or app.current_venue_id
-CREATE OR REPLACE FUNCTION get_current_client_id() RETURNS TEXT AS $$
-  SELECT NULLIF(current_setting('app.current_client_id', true), '');
-$$ LANGUAGE sql STABLE;
-
-CREATE OR REPLACE FUNCTION get_current_venue_id() RETURNS UUID AS $$
-  SELECT NULLIF(current_setting('app.current_venue_id', true), '')::uuid;
-$$ LANGUAGE sql STABLE;
-
--- RLS Policies with WITH CHECK for write operations
-CREATE POLICY clients_tenant_policy ON clients
+-- RLS Policies based on auth.jwt() -> 'app_metadata' ->> 'client_id'
+CREATE POLICY clients_auth_policy ON clients
   FOR ALL
-  USING (id = get_current_client_id())
-  WITH CHECK (id = get_current_client_id());
+  USING (id = get_jwt_client_id())
+  WITH CHECK (id = get_jwt_client_id());
 
-CREATE POLICY venues_tenant_policy ON venues
+CREATE POLICY venues_auth_policy ON venues
   FOR ALL
-  USING (client_id = get_current_client_id() OR id = get_current_venue_id())
-  WITH CHECK (client_id = get_current_client_id() OR id = get_current_venue_id());
+  USING (client_id = get_jwt_client_id())
+  WITH CHECK (client_id = get_jwt_client_id());
 
-CREATE POLICY areas_tenant_policy ON areas
+CREATE POLICY areas_auth_policy ON areas
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY tables_tenant_policy ON tables
+CREATE POLICY tables_auth_policy ON tables
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY opening_windows_tenant_policy ON opening_windows
+CREATE POLICY opening_windows_auth_policy ON opening_windows
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY closures_tenant_policy ON closures
+CREATE POLICY closures_auth_policy ON closures
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY policies_tenant_policy ON policies
+CREATE POLICY policies_auth_policy ON policies
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY guests_tenant_policy ON guests
+CREATE POLICY guests_auth_policy ON guests
   FOR ALL
-  USING (client_id = get_current_client_id())
-  WITH CHECK (client_id = get_current_client_id());
+  USING (client_id = get_jwt_client_id())
+  WITH CHECK (client_id = get_jwt_client_id());
 
-CREATE POLICY reservations_tenant_policy ON reservations
+CREATE POLICY reservations_auth_policy ON reservations
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY reservation_tables_tenant_policy ON reservation_tables
+CREATE POLICY reservation_tables_auth_policy ON reservation_tables
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY waitlist_entries_tenant_policy ON waitlist_entries
+CREATE POLICY waitlist_entries_auth_policy ON waitlist_entries
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY messages_tenant_policy ON messages
+CREATE POLICY messages_auth_policy ON messages
   FOR ALL
-  USING (reservation_id IN (SELECT id FROM reservations WHERE venue_id = get_current_venue_id()))
-  WITH CHECK (reservation_id IN (SELECT id FROM reservations WHERE venue_id = get_current_venue_id()));
+  USING (reservation_id IN (SELECT id FROM reservations WHERE venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id())))
+  WITH CHECK (reservation_id IN (SELECT id FROM reservations WHERE venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id())));
 
-CREATE POLICY ai_actions_tenant_policy ON ai_actions
+CREATE POLICY ai_actions_auth_policy ON ai_actions
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
-CREATE POLICY proactive_cards_tenant_policy ON proactive_cards
+CREATE POLICY proactive_cards_auth_policy ON proactive_cards
   FOR ALL
-  USING (venue_id = get_current_venue_id())
-  WITH CHECK (venue_id = get_current_venue_id());
+  USING (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()))
+  WITH CHECK (venue_id IN (SELECT id FROM venues WHERE client_id = get_jwt_client_id()));
 
 --------------------------------------------------------------------------------
 -- TRANSACTIONAL BOOKING RPC FUNCTION WITH ROW LOCKING (FOR UPDATE)

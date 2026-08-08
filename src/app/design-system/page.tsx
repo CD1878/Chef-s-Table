@@ -6,7 +6,7 @@ export default function DesignSystemPage() {
       
       <header style={{ borderBottom: '2px solid #1E2247', paddingBottom: '24px', marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <span style={{ fontSize: '11px', fontWeight: 700, color: '#C8A24B', letterSpacing: '0.12em', textTransform: 'uppercase' }}>CHEF DIGITAL — DESIGN SYSTEM V2.0</span>
+          <span style={{ fontSize: '11px', fontWeight: 700, color: '#C8A24B', letterSpacing: '0.12em', textTransform: 'uppercase' }}>CHEF'S TABLE — DESIGN SYSTEM V2.0</span>
           <h1 style={{ fontSize: '28px', fontWeight: 700, marginTop: '8px', color: '#1E2247' }}>
             Chef Digital Huisstijl & Tokens
           </h1>

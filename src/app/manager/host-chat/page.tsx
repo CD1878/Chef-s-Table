@@ -27,7 +27,7 @@ export default function HostChatPage() {
     {
       id: 'm1',
       sender: 'host',
-      text: 'Goedemorgen. Ik ben De Host assistente voor Flo\'s Deli. Hoe kan ik u helpen met het zaakbeheer van vandaag?',
+      text: 'Goedemorgen. Ik ben de Chef\'s Table Host assistente voor Flo\'s Deli. Hoe kan ik u helpen met het zaakbeheer van vandaag?',
       timestamp: '11:45',
     },
   ]);
@@ -140,7 +140,7 @@ export default function HostChatPage() {
           <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '32px', width: 'auto' }} />
           <div>
             <h1 style={{ fontSize: '17px', fontWeight: 700, color: '#FFFFFF', margin: 0 }}>
-              De Host • Assistente
+              Chef's Table Host • Assistente
             </h1>
             <p style={{ fontSize: '11px', color: '#C8A24B', marginTop: '2px' }}>Flo's Deli Amsterdam</p>
           </div>

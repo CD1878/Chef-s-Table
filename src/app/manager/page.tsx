@@ -177,7 +177,7 @@ export default function ManagerDashboard() {
           Briefing
         </Link>
         <Link href="/manager/host-chat" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
-          De Host
+          Chef's Table Host
         </Link>
         <Link href="/manager/onboarding" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
           Onboarding

@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import Anthropic from '@anthropic-ai/sdk';
+import { callLLMProvider } from './llmProvider';
 
 export type ActionClass = 'green' | 'orange';
 
@@ -77,99 +77,8 @@ export function getActionClass(toolName: string): ActionClass {
 }
 
 /**
- * Anthropic Tools Definition for LLM Live Mode
- */
-const hostToolsSchema: Anthropic.Tool[] = [
-  {
-    name: 'close_dates',
-    description: 'Sluit de zaak op specifieke data of feestdagen',
-    input_schema: {
-      type: 'object',
-      properties: {
-        date_from: { type: 'string', description: 'Begindatum YYYY-MM-DD' },
-        date_to: { type: 'string', description: 'Einddatum YYYY-MM-DD' },
-        reason: { type: 'string', description: 'Reden voor sluiting' },
-      },
-      required: ['date_from', 'date_to', 'reason'],
-    },
-  },
-  {
-    name: 'set_opening_hours',
-    description: 'Voegt openingsuren of diensten toe/past deze aan per weekdag',
-    input_schema: {
-      type: 'object',
-      properties: {
-        weekday: { type: 'string', description: 'Dag van de week (bijv. maandag, dinsdag)' },
-        service_type: { type: 'string', description: 'Dienst type (lunch, diner, ontbijt)' },
-        open_time: { type: 'string', description: 'Openingstijd HH:mm' },
-        close_time: { type: 'string', description: 'Sluitingstijd HH:mm' },
-      },
-      required: ['weekday', 'service_type'],
-    },
-  },
-  {
-    name: 'block_table',
-    description: 'Blokkeert een specifieke tafel wegens defect, onderhoud of besloten feest',
-    input_schema: {
-      type: 'object',
-      properties: {
-        table_number: { type: 'string', description: 'Tafelnummer' },
-        reason: { type: 'string', description: 'Reden van blokkade' },
-        duration_human: { type: 'string', description: 'Tijdsduur van blokkade (bijv. deze week, vandaag)' },
-      },
-      required: ['table_number', 'reason'],
-    },
-  },
-  {
-    name: 'set_pacing',
-    description: 'Stelt pacing- en gelijktijdige gastencapaciteit in per dag/dienst',
-    input_schema: {
-      type: 'object',
-      properties: {
-        max_concurrent_guests: { type: 'number', description: 'Max gelijktijdige gasten' },
-        weekday: { type: 'string', description: 'Dag van de week' },
-        service_type: { type: 'string', description: 'Dienst type' },
-      },
-      required: ['max_concurrent_guests'],
-    },
-  },
-  {
-    name: 'get_occupancy_prognosis',
-    description: 'Haalt bezettingsprognose en verwachte keukendruk op voor een specifieke dag',
-    input_schema: {
-      type: 'object',
-      properties: {
-        day: { type: 'string', description: 'Dag (bijv. vrijdag, zaterdag)' },
-      },
-      required: ['day'],
-    },
-  },
-  {
-    name: 'draft_guest_broadcast',
-    description: 'Stelt een conceptbericht of SMS in voor gasten van een specifieke dienst',
-    input_schema: {
-      type: 'object',
-      properties: {
-        topic: { type: 'string', description: 'Onderwerp (bijv. terras open, vertraging)' },
-        target_group: { type: 'string', description: 'Doelgroep gasten' },
-      },
-      required: ['topic'],
-    },
-  },
-  {
-    name: 'undo_action',
-    description: 'Draait de laatste actie in het audit logboek om',
-    input_schema: {
-      type: 'object',
-      properties: {},
-    },
-  },
-];
-
-/**
- * Interpret user input for De Host Manager Chat.
- * Executes live Claude 3.5 Sonnet via Anthropic SDK if ANTHROPIC_API_KEY is present,
- * or falls back to enhanced pattern-matching Mock Mode.
+ * Interpret user input for Chef's Table Host Manager Chat.
+ * Delegates to LLM Provider Layer (Google Gemini default, Anthropic fallback, Mock Mode fallback).
  */
 export async function processHostInput(
   rawInput: string,
@@ -184,58 +93,42 @@ export async function processHostInput(
   const text = rawInput.trim().toLowerCase();
 
   // --------------------------------------------------------------------------
-  // LIVE ANTHROPIC API SDK CALL (If ANTHROPIC_API_KEY is set in .env.local)
+  // LLM PROVIDER LAYER CALL (Google Gemini Default / Anthropic / Mock Fallback)
   // --------------------------------------------------------------------------
-  if (process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_API_KEY !== 'mock') {
-    try {
-      const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-      const response = await anthropic.messages.create({
-        model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-6',
-        max_tokens: 1024,
-        system: `Je bent De Host, een assistente voor zaakbeheer van restaurant Flo's Deli. Je helpt de ondernemer met openingstijden, sluitingen, tafelblokkades, pacing, gastcommunicatie en prognoses. Gebruik altijd de geschikte tool in het functieregister.`,
-        messages: [{ role: 'user', content: rawInput }],
-        tools: hostToolsSchema,
-      });
+  const llmResult = await callLLMProvider(rawInput);
+  if (llmResult) {
+    if (llmResult.tool_name) {
+      const toolName = llmResult.tool_name;
+      const toolInput = llmResult.tool_args || {};
+      const actionClass = getActionClass(toolName);
 
-      const toolUseBlock = response.content.find((c: any) => c.type === 'tool_use') as any;
-      const textBlock = response.content.find((c: any) => c.type === 'text') as any;
-      const textResponse = textBlock ? textBlock.text : '';
-
-      if (toolUseBlock) {
-        const toolName = toolUseBlock.name;
-        const toolInput = toolUseBlock.input;
-        const actionClass = getActionClass(toolName);
-
-        if (actionClass === 'orange') {
-          return {
-            reply_text: textResponse || `Ik heb het verzoek voor ${toolName} klaargezet voor bevestiging.`,
-            action_class: 'orange',
-            confirmation_card: {
-              id: `conf-${Date.now()}`,
-              tool_name: toolName,
-              action_class: 'orange',
-              summary_human: `Uitvoeren: ${toolName} (${JSON.stringify(toolInput)})`,
-              details: toolInput,
-              payload: toolInput,
-            },
-          };
-        } else {
-          return {
-            reply_text: textResponse || `Verzoek verwerkt via ${toolName}.`,
-            action_class: 'green',
-            execution_result: toolInput,
-          };
-        }
-      }
-
-      if (textResponse) {
+      if (actionClass === 'orange') {
         return {
-          reply_text: textResponse,
+          reply_text: llmResult.reply_text || `Ik heb het verzoek voor ${toolName} klaargezet voor bevestiging.`,
+          action_class: 'orange',
+          confirmation_card: {
+            id: `conf-${Date.now()}`,
+            tool_name: toolName,
+            action_class: 'orange',
+            summary_human: `Uitvoeren: ${toolName} (${JSON.stringify(toolInput)})`,
+            details: toolInput,
+            payload: toolInput,
+          },
+        };
+      } else {
+        return {
+          reply_text: llmResult.reply_text || `Verzoek verwerkt via ${toolName}.`,
           action_class: 'green',
+          execution_result: toolInput,
         };
       }
-    } catch (err: any) {
-      console.warn('[ANTHROPIC SDK FALLBACK]', err.message);
+    }
+
+    if (llmResult.reply_text) {
+      return {
+        reply_text: llmResult.reply_text,
+        action_class: 'green',
+      };
     }
   }
 

@@ -8,7 +8,7 @@ export default function SelfCheckPage() {
   const [report, setReport] = useState<any>(null);
 
   useEffect(() => {
-    fetch('/api/manager/self-check')
+    fetch('/api/manager/self-check?internal=true')
       .then(res => res.json())
       .then(data => {
         setReport(data.report);

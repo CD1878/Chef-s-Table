@@ -1,6 +1,6 @@
-# Go-Live Checklist — Chef Digital & De Host Pilotklant
+# Go-Live Checklist — Chef's Table Pilotklant
 
-Dit document beschrijft de exacte actiepunten die uitgevoerd moeten worden om het reserveringssysteem van deze publieke demo over te zetten naar een live pilotklant.
+Dit document beschrijft de exacte actiepunten die uitgevoerd moeten worden om het reserveringssysteem **Chef's Table** van deze publieke demo over te zetten naar een live pilotklant.
 
 ---
 
@@ -13,10 +13,13 @@ Instellen in **Vercel Project Settings ➔ Environment Variables**:
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase cloud project URL | Supabase Dashboard ➔ Project Settings ➔ API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key (client-side read) | Supabase Dashboard ➔ Project Settings ➔ API |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role secret key (server-side ONLY) | Supabase Dashboard ➔ Project Settings ➔ API |
+| `LLM_PROVIDER` | Standaard LLM provider (`google` of `anthropic`) | Standaard ingesteld op `google` |
+| `GEMINI_MODEL` | Google Gemini modelnaam | Standaard ingesteld op `gemini-2.5-flash` |
+| `GEMINI_API_KEY` | Google AI Studio API sleutel (Standaard LLM) | **Google AI Studio** (`aistudio.google.com`) ➔ Create API Key |
+| `ANTHROPIC_MODEL` | Anthropic Claude modelnaam (Provider optie) | Standaard ingesteld op `claude-sonnet-4-6` |
+| `ANTHROPIC_API_KEY` | Anthropic Claude API sleutel (Provider optie) | Console.anthropic.com ➔ API Keys |
 | `RESEND_API_KEY` | Resend e-mail API sleutel | Resend.com ➔ API Keys (Sender: `noreply@chefdigital.nl`) |
-| `ANTHROPIC_API_KEY` | Anthropic Claude LLM API sleutel | Console.anthropic.com ➔ API Keys |
-| `ANTHROPIC_MODEL` | Claude modelnaam | Standaard ingesteld op `claude-sonnet-4-6` |
-| `MANAGER_PASSWORD` | Beveiligingswachtwoord voor `/manager` | Eigen ingesteld sterk wachtwoord (demo: `chef2026`) |
+| `MANAGER_PASSWORD` | Beveiligingswachtwoord voor `/manager` | Sterk gegenereerd wachtwoord |
 | `CRON_SECRET` | Secret token voor Vercel Cron verificatie | Willekeurige geheime string voor cron endpoints |
 
 ---
@@ -28,12 +31,12 @@ Instellen in **Vercel Project Settings ➔ Environment Variables**:
 
 ---
 
-## 🤖 3. LLM-Verificatietest (De Host Live Modus)
+## 🤖 3. LLM-Verificatietest (Chef's Table Host Live Modus)
 
-Zodra `ANTHROPIC_API_KEY` is toegevoegd op Vercel:
+Zodra `GEMINI_API_KEY` is toegevoegd op Vercel:
 1. Open de live Manager App via `/manager/host-chat`.
-2. Voer een complexe natuurlijke taal-instructie in (bijv. *"Sluit de zaak op Oudjaarsdag en stuur alle al geboeckte gasten een annuleringsbericht"*).
-3. **Verificatie**: Verifieer dat `claude-sonnet-4-6` via Anthropic SDK de functies in het functieregister aanroept en dat De Host de Oranje Bevestigingskaart toont voor akkoord.
+2. Voer een complexe natuurlijke taal-instructie in (bijv. *"Sluit de zaak op Oudjaarsdag en stuur alle al geboekte gasten een annuleringsbericht"*).
+3. **Verificatie**: Verifieer dat `gemini-2.5-flash` via Google AI Studio API de functies in het functieregister aanroept en dat Chef's Table Host de Oranje Bevestigingskaart toont voor akkoord.
 
 ---
 

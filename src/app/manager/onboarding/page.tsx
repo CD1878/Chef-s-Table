@@ -64,7 +64,7 @@ export default function ConversationalOnboardingPage() {
         <div style={{ background: '#FFFFFF', border: '1px solid #E8EAF1', borderRadius: '12px', padding: '20px' }}>
           <span style={{ fontSize: '10px', fontWeight: 700, color: '#C8A24B', letterSpacing: '0.12em', textTransform: 'uppercase' }}>STAP 1 • WEBSITE INLEZEN</span>
           <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '8px 0 12px 0' }}>Vul de website van de zaak in</h2>
-          <p style={{ fontSize: '13px', color: '#555555', marginBottom: '16px' }}>De Host leest automatisch de naam, keuken en adresgegevens uit.</p>
+          <p style={{ fontSize: '13px', color: '#555555', marginBottom: '16px' }}>Chef's Table Host leest automatisch de naam, keuken en adresgegevens uit.</p>
 
           <input
             type="url"

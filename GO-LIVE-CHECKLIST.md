@@ -9,50 +9,52 @@ Dit document beschrijft de exacte actiepunten die uitgevoerd moeten worden om he
 - **Vercel Production App**: `https://chefs-table-app.vercel.app`
 - **Klantsite Gastwidget**: `https://chefs-table-app.vercel.app/demo`
 - **Ondernemersapp Dashboard**: `https://chefs-table-app.vercel.app/manager`
-- **GitHub Repository**: `https://github.com/CD1878/Chef-s-Table.git`
+- **GitHub Repository**: `https://github.com/CD1878/chefs-table.git`
 
 ---
 
-## 🔑 1. API Keys & Environment Variables (Vercel)
+## 📋 1. Overgebleven Actiepunten (Ondernemers Checklist)
+
+| # | Actiepunt | Omschrijving / Instructie |
+|---|---|---|
+| 1 | `GEMINI_API_KEY` | Key aanmaken via **Google AI Studio** (`aistudio.google.com`) en toevoegen in Vercel Project Settings (`GEMINI_MODEL=gemini-3.6-flash`). |
+| 2 | `RESEND_API_KEY` | Key aanmaken via **Resend.com** en toevoegen in Vercel Project Settings (Sender: `noreply@chefdigital.nl`). |
+| 3 | Logo Plaatsen | Vervang `public/chef-digital-logo.png` en `public/chef-digital-logo.svg` door het definitieve logo-bestand van Chef Digital. |
+| 4 | LLM-Verificatietest | Voer een natuurlijke taalinstructie in op `/manager/host-chat` (bijv. *"Sluit de zaak op Oudjaarsdag"*) om de live tool calling van `gemini-3.6-flash` te verifiëren. |
+
+---
+
+## 🔑 2. Environment Variables Overzicht (Vercel)
 
 Instellen in **Vercel Project Settings ➔ Environment Variables**:
 
-| Variable | Omschrijving | Bron |
+| Variable | Omschrijving | Bron / Status |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase cloud project URL | Supabase Dashboard ➔ Project Settings ➔ API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key (client-side read) | Supabase Dashboard ➔ Project Settings ➔ API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role secret key (server-side ONLY) | Supabase Dashboard ➔ Project Settings ➔ API |
-| `LLM_PROVIDER` | Standaard LLM provider (`google` of `anthropic`) | Standaard ingesteld op `google` |
-| `GEMINI_MODEL` | Google Gemini modelnaam | Standaard ingesteld op `gemini-3.6-flash` (Actuele nieuwste Flash generatie uit de officiële Google AI Studio documentatie; gekozen vanwege de superieure snelheid, function-calling accuratesse en kostenefficiëntie) |
-| `GEMINI_API_KEY` | Google AI Studio API sleutel (Standaard LLM) | **Google AI Studio** (`aistudio.google.com`) ➔ Create API Key |
-| `ANTHROPIC_MODEL` | Anthropic Claude modelnaam (Provider optie) | Standaard ingesteld op `claude-sonnet-4-6` |
-| `ANTHROPIC_API_KEY` | Anthropic Claude API sleutel (Provider optie) | Console.anthropic.com ➔ API Keys |
-| `RESEND_API_KEY` | Resend e-mail API sleutel | Resend.com ➔ API Keys (Sender: `noreply@chefdigital.nl`) |
-| `MANAGER_PASSWORD` | Beveiligingswachtwoord voor `/manager` | Sterk gegenereerd wachtwoord |
-| `CRON_SECRET` | Secret token voor Vercel Cron verificatie | Willekeurige geheime string voor cron endpoints |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase cloud project URL | Ingesteld op Vercel |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key (client-side read) | Ingesteld op Vercel |
+| `SUPABASE_SERVICE_ROLE_KEY` | Service role secret key (server-side ONLY) | Ingesteld op Vercel |
+| `LLM_PROVIDER` | Standaard LLM provider (`google` of `anthropic`) | Ingesteld op `google` |
+| `GEMINI_MODEL` | Google Gemini modelnaam | Ingesteld op `gemini-3.6-flash` |
+| `GEMINI_API_KEY` | Google AI Studio API sleutel | **Wacht op plaatsing door ondernemer** |
+| `ANTHROPIC_MODEL` | Anthropic Claude modelnaam (Provider optie) | Ingesteld op `claude-sonnet-4-6` |
+| `ANTHROPIC_API_KEY` | Anthropic Claude API sleutel (Provider optie) | Optioneel |
+| `RESEND_API_KEY` | Resend e-mail API sleutel | **Wacht op plaatsing door ondernemer** |
+| `MANAGER_PASSWORD` | Beveiligingswachtwoord voor `/manager` | Ingesteld op Vercel |
+| `CRON_SECRET` | Secret token voor Vercel Cron verificatie | Geroteerd & ingesteld op Vercel |
 
 ---
 
-## 🖼️ 2. Huisstijl & Merk-Assets
+## 🖼️ 3. Huisstijl & Merk-Assets
 
 - **Logo overschrijven**: Vervang `public/chef-digital-logo.png` en `public/chef-digital-logo.svg` door het definitieve logo-bestand van Chef Digital.
 - Geen code-aanpassingen nodig: alle UI-componenten verwijzen direct naar `public/chef-digital-logo.png`.
 
 ---
 
-## 🤖 3. LLM-Verificatietest (Chef's Table Host Live Modus)
-
-Zodra `GEMINI_API_KEY` is toegevoegd op Vercel:
-1. Open de live Manager App via `/manager/host-chat`.
-2. Voer een complexe natuurlijke taal-instructie in (bijv. *"Sluit de zaak op Oudjaarsdag en stuur alle al geboekte gasten een annuleringsbericht"*).
-3. **Verificatie**: Verifieer dat `gemini-3.6-flash` via Google AI Studio API de functies in het functieregister aanroept en dat Chef's Table Host de Oranje Bevestigingskaart toont voor akkoord.
-
----
-
 ## ⏰ 4. Nachtelijke Self-Check Monitoring (Vercel Cron)
 
-- Verifieer onder **Vercel Dashboard ➔ Crons** dat de taak `/api/manager/self-check` dagelijks om 03:00 uur UTC draait.
-- De self-check controleert automatisch:
+- Taak `/api/manager/self-check` geconfigureerd in `vercel.json` om dagelijks om 03:00 uur UTC te draaien.
+- Controleert automatisch:
   1. Widget bereikbaarheid & embed integriteit.
   2. E-mail service status.
   3. Reserverings- & tafeltoewijzingsintegriteit.
@@ -62,6 +64,6 @@ Zodra `GEMINI_API_KEY` is toegevoegd op Vercel:
 
 ## 🔒 5. Beveiliging & RLS Integrity
 
-- `SUPABASE_SERVICE_ROLE_KEY` mag **NOOIT** client-side lekken (staat uitsluitend in Vercel Environment Variables).
-- Zod schema-validatie actief op alle Next.js API-routes (`/api/widget/*`, `/api/manager/*`).
+- `SUPABASE_SERVICE_ROLE_KEY` staat uitsluitend in Vercel Environment Variables.
+- Zod schema-validatie actief op alle Next.js API-routes.
 - Toegang tot `/manager/*` afgeschermd achter `chef_manager_session` cookie.

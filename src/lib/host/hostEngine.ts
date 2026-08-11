@@ -136,10 +136,26 @@ export async function processHostInput(
   // ENHANCED PATTERN MATCHING MOCK MODE (Handles Sentences & Phrasing Variants)
   // --------------------------------------------------------------------------
 
-  // Variant 1: Closing dates (e.g. "24 en 25 december dicht", "we zijn 31 december ook dicht", "oud en nieuw dicht")
-  if (text.includes('dicht') || text.includes('gesloten') || text.includes('dichtmaken') || text.includes('sluiten')) {
+  // Variant 1: Closing dates (e.g. "morgen 12 augustus dicht", "24 en 25 december dicht", "we zijn 31 december ook dicht", "dichtzetten")
+  if (
+    text.includes('dicht') ||
+    text.includes('gesloten') ||
+    text.includes('dichtmaken') ||
+    text.includes('sluiten') ||
+    text.includes('dichtzetten') ||
+    text.includes('dichtzteten') ||
+    text.includes('tijdsloten')
+  ) {
     let dateStr = '24 en 25 december 2026';
-    if (text.includes('31 december') || text.includes('oud en nieuw')) {
+
+    const explicitMonthMatch = text.match(/(\d{1,2})\s*(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)/i);
+    if (explicitMonthMatch) {
+      dateStr = `${explicitMonthMatch[1]} ${explicitMonthMatch[2]} 2026`;
+    } else if (text.includes('morgen') || text.includes('tomorrow')) {
+      dateStr = 'Woensdag 12 augustus 2026';
+    } else if (text.includes('vandaag') || text.includes('today')) {
+      dateStr = 'Dinsdag 11 augustus 2026';
+    } else if (text.includes('31 december') || text.includes('oud en nieuw')) {
       dateStr = '31 december 2026';
     } else if (text.includes('kerst')) {
       dateStr = '24 t/m 26 december 2026';

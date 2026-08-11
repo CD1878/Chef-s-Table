@@ -188,6 +188,14 @@ describe('🔥 MASTER STRESS TEST SUITE — Chef\'s Table (Gast & Host Scenarios
       expect(res.confirmation_card?.details.Periode).toContain('31 december');
     });
 
+    it('4.1b Verwerkt expliciete datum sluiting met typefout ("ja ik ben morgen 12 augustus dicht kan je alle tijdsloten dichtzteten?") voor 12 augustus 2026', async () => {
+      const res = await processHostInput('ja ik ben morgen 12 augustus dicht kan je alle tijdsloten dichtzteten?');
+      expect(res.action_class).toBe('orange');
+      expect(res.confirmation_card).toBeDefined();
+      expect(res.confirmation_card?.tool_name).toBe('close_dates');
+      expect(res.confirmation_card?.details.Periode).toContain('12 augustus');
+    });
+
     it('4.2 Verwerkt defecte tafels ("tafel 3 is stuk vandaag") en vraagt om bevestiging', async () => {
       const res = await processHostInput('tafel 3 is stuk vandaag');
       expect(res.action_class).toBe('orange');

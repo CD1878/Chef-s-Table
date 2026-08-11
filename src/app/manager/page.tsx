@@ -148,44 +148,51 @@ export default function ManagerDashboard() {
   const borderColor = serviceMode ? 'rgba(255, 255, 255, 0.1)' : '#E8EAF1';
 
   return (
-    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 16px', fontFamily: "'Poppins', system-ui, sans-serif", maxWidth: '440px', margin: '0 auto' }}>
-      
-      {/* Top Header - Chef Digital Brand Logo & Walk-In */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', background: cardBg, padding: '16px 20px', borderRadius: '12px', border: `1px solid ${borderColor}` }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '36px', width: 'auto' }} />
-          <div>
-            <h1 style={{ fontSize: '17px', fontWeight: 700, color: textMain, margin: 0 }}>
-              Flo's Deli • Vandaag
-            </h1>
-            <p style={{ fontSize: '11px', color: textMuted, marginTop: '2px' }}>Zaterdag 8 augustus 2026</p>
-          </div>
-        </div>
+    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 16px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
-        <button
-          id="open-walkin-btn"
-          onClick={() => setShowWalkInModal(true)}
-          style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
-        >
-          + Walk-In
-        </button>
-      </header>
+        {/* Executive Top Header & Navigation Bar */}
+        <header style={{ background: serviceMode ? '#151833' : '#1E2247', color: '#FFFFFF', padding: '16px 24px', borderRadius: '14px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', boxShadow: '0 8px 24px rgba(30, 34, 71, 0.15)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '36px', width: 'auto' }} />
+            <div>
+              <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#FFFFFF', margin: 0, letterSpacing: '-0.01em' }}>
+                Flo's Deli • Vandaag
+              </h1>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px' }}>
+                <span style={{ fontSize: '11px', color: '#C8A24B', fontWeight: 600 }}>Dinsdag 11 augustus 2026</span>
+                <span style={{ fontSize: '10px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '1px 8px', fontWeight: 700 }}>● ONLINE</span>
+              </div>
+            </div>
+          </div>
 
-      {/* Quick Access Bar for Fase 4 Features */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '6px', marginBottom: '16px' }}>
-        <Link href="/manager/briefing" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
-          Briefing
-        </Link>
-        <Link href="/manager/host-chat" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
-          Chef's Table Host
-        </Link>
-        <Link href="/manager/onboarding" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
-          Onboarding
-        </Link>
-        <Link href="/manager/self-check" style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, padding: '8px 4px', borderRadius: '6px', textDecoration: 'none', textAlign: 'center', fontSize: '10px', fontWeight: 700 }}>
-          Self-Check
-        </Link>
-      </div>
+          {/* Navigation Tabs */}
+          <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <Link href="/manager" style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}>
+              📋 Vandaag Tijdlijn
+            </Link>
+            <Link href="/manager/host-chat" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+              🤖 Host AI Chat
+            </Link>
+            <Link href="/manager/briefing" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+              📄 Briefing
+            </Link>
+            <Link href="/manager/onboarding" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+              ⚙️ Onboarding
+            </Link>
+            <Link href="/manager/self-check" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+              🩺 Self-Check
+            </Link>
+          </nav>
+
+          <button
+            id="open-walkin-btn"
+            onClick={() => setShowWalkInModal(true)}
+            style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '10px 18px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '40px' }}
+          >
+            + Walk-In Registreren
+          </button>
+        </header>
 
       {/* Servicemodus Toggle */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', background: cardBg, padding: '10px 16px', borderRadius: '8px', border: `1px solid ${borderColor}` }}>
@@ -465,6 +472,7 @@ export default function ManagerDashboard() {
         </div>
       )}
 
+    </div>
     </div>
   );
 }

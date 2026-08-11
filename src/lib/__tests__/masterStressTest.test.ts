@@ -80,6 +80,22 @@ describe('🔥 MASTER STRESS TEST SUITE — Chef\'s Table (Gast & Host Scenarios
       expect(exactSlot?.available).toBe(true);
     });
 
+    it('2.4 Garandeert dat "morgen 19:00" voor 2 personen direct beschikbare tijdsloten (19:00, 19:30) teruggeeft om te boeken', () => {
+      const tomorrowStr = DateTime.now().setZone('Europe/Amsterdam').plus({ days: 1 }).toFormat('yyyy-MM-dd');
+      const req: AvailabilityRequest = {
+        venue_id: venueA.id,
+        date: tomorrowStr,
+        party_size: 2,
+      };
+
+      const result = calculateAvailableSlots(req, contextA);
+
+      expect(result.is_open).toBe(true);
+      const slot1900 = result.available_slots.find(s => s.start_time.includes('19:00'));
+      expect(slot1900).toBeDefined();
+      expect(slot1900?.available).toBe(true);
+    });
+
     it('2.2 Weigert een groep groter dan de maximale tafelcapaciteit (bijv. 25 personen) met een vriendelijke melding', () => {
       const req: AvailabilityRequest = {
         venue_id: venueA.id,

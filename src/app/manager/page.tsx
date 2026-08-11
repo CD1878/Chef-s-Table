@@ -148,261 +148,319 @@ export default function ManagerDashboard() {
   const borderColor = serviceMode ? 'rgba(255, 255, 255, 0.1)' : '#E8EAF1';
 
   return (
-    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 16px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 20px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
+      <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
         {/* Executive Top Header & Navigation Bar */}
-        <header style={{ background: serviceMode ? '#151833' : '#1E2247', color: '#FFFFFF', padding: '16px 24px', borderRadius: '14px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', boxShadow: '0 8px 24px rgba(30, 34, 71, 0.15)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '36px', width: 'auto' }} />
+        <header style={{ background: serviceMode ? '#151833' : '#1E2247', color: '#FFFFFF', padding: '18px 28px', borderRadius: '16px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', boxShadow: '0 8px 24px rgba(30, 34, 71, 0.15)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '38px', width: 'auto' }} />
             <div>
-              <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#FFFFFF', margin: 0, letterSpacing: '-0.01em' }}>
-                Flo's Deli • Vandaag
+              <h1 style={{ fontSize: '20px', fontWeight: 700, color: '#FFFFFF', margin: 0, letterSpacing: '-0.01em' }}>
+                Flo's Deli • Executive Dashboard
               </h1>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px' }}>
-                <span style={{ fontSize: '11px', color: '#C8A24B', fontWeight: 600 }}>Dinsdag 11 augustus 2026</span>
-                <span style={{ fontSize: '10px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '1px 8px', fontWeight: 700 }}>● ONLINE</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '3px' }}>
+                <span style={{ fontSize: '12px', color: '#C8A24B', fontWeight: 600 }}>Dinsdag 11 augustus 2026</span>
+                <span style={{ fontSize: '10px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '2px 10px', fontWeight: 700 }}>● ONLINE</span>
               </div>
             </div>
           </div>
 
-          {/* Navigation Tabs */}
+          {/* Global Navigation Tabs */}
           <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            <Link href="/manager" style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}>
+            <Link href="/manager" style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}>
               📋 Vandaag Tijdlijn
             </Link>
-            <Link href="/manager/host-chat" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/host-chat" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
               🤖 Host AI Chat
             </Link>
-            <Link href="/manager/briefing" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/briefing" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
               📄 Briefing
             </Link>
-            <Link href="/manager/onboarding" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/onboarding" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
               ⚙️ Onboarding
             </Link>
-            <Link href="/manager/self-check" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/self-check" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
               🩺 Self-Check
             </Link>
           </nav>
 
-          <button
-            id="open-walkin-btn"
-            onClick={() => setShowWalkInModal(true)}
-            style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '10px 18px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '40px' }}
-          >
-            + Walk-In Registreren
-          </button>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button
+              onClick={() => setServiceMode(!serviceMode)}
+              style={{ background: serviceMode ? '#C8A24B' : 'rgba(255, 255, 255, 0.12)', color: serviceMode ? '#1E2247' : '#FFFFFF', border: 'none', borderRadius: '8px', padding: '10px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '42px' }}
+            >
+              {serviceMode ? '☀️ Licht Thema' : '🌙 Servicemodus'}
+            </button>
+            <button
+              id="open-walkin-btn"
+              onClick={() => setShowWalkInModal(true)}
+              style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '10px 18px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '42px' }}
+            >
+              + Walk-In Registreren
+            </button>
+          </div>
         </header>
 
-      {/* Servicemodus Toggle */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', background: cardBg, padding: '10px 16px', borderRadius: '8px', border: `1px solid ${borderColor}` }}>
-        <span style={{ fontSize: '12px', fontWeight: 600, color: textMain }}>
-          {serviceMode ? 'Servicemodus (Donker)' : 'Standaard Thema (Licht)'}
-        </span>
-        <button
-          onClick={() => setServiceMode(!serviceMode)}
-          style={{ background: serviceMode ? '#C8A24B' : '#1E2247', color: serviceMode ? '#1E2247' : '#FFFFFF', border: 'none', borderRadius: '20px', padding: '6px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '36px' }}
-        >
-          {serviceMode ? 'Wissel naar Licht' : 'Wissel naar Servicemodus'}
-        </button>
-      </div>
-
-      {/* PROACTIEVE KAARTEN STACK (CHAPTER 7 - MAX 3 CARDS) */}
-      {activeCards.length > 0 && (
-        <div style={{ marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '12px', color: textMain, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span>Proactieve Advieskaarten</span>
-            <span style={{ fontSize: '11px', color: textMuted, fontWeight: 500 }}>({activeCards.length} van max 3)</span>
-          </h2>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {activeCards.map(card => (
-              <div
-                key={card.id}
-                style={{
-                  background: cardBg,
-                  border: '2px solid #C8A24B',
-                  borderRadius: '12px',
-                  padding: '16px',
-                  boxShadow: serviceMode ? 'none' : '0 4px 14px rgba(30, 34, 71, 0.06)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                  <span style={{ background: '#FBF4E6', color: '#1E2247', fontSize: '9px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px', letterSpacing: '0.1em' }}>
-                    {card.badge_label}
-                  </span>
-                  <span style={{ fontSize: '10px', color: textMuted }}>Verloopt over 12u</span>
-                </div>
-
-                <h3 style={{ fontSize: '15px', fontWeight: 700, color: textMain, margin: '0 0 4px 0' }}>{card.title}</h3>
-                <p style={{ fontSize: '12px', fontWeight: 600, color: '#C8A24B', margin: '0 0 8px 0' }}>{card.subtitle}</p>
-                <p style={{ fontSize: '12px', color: textMuted, margin: '0 0 12px 0', lineHeight: 1.5 }}>{card.description}</p>
-
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button
-                    onClick={() => handleExecuteCard(card.id)}
-                    style={{ flex: 1, background: '#1E2247', color: '#FFFFFF', border: 'none', borderRadius: '6px', padding: '10px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
-                  >
-                    BEVESTIGEN
-                  </button>
-                  <button
-                    onClick={() => handleDismissCard(card.id)}
-                    style={{ flex: 1, background: 'transparent', border: `1px solid ${borderColor}`, color: textMuted, borderRadius: '6px', padding: '10px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
-                  >
-                    AFWIJZEN
-                  </button>
-                </div>
-              </div>
-            ))}
+        {/* Top Metric Cards Bar across full width */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+          <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(30, 34, 71, 0.04)' }}>
+            <div style={{ fontSize: '12px', color: textMuted, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Bezetting Vandaag</div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#10b981', marginTop: '4px' }}>85%</div>
+            <div style={{ fontSize: '11px', color: textMuted, marginTop: '2px' }}>40 van 40 stoelen gereserveerd</div>
+          </div>
+          <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(30, 34, 71, 0.04)' }}>
+            <div style={{ fontSize: '12px', color: textMuted, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Aangekomen</div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#10b981', marginTop: '4px' }}>{countArrived} gasten</div>
+            <div style={{ fontSize: '11px', color: textMuted, marginTop: '2px' }}>Tafel 1 (Jan de Boer) in huis</div>
+          </div>
+          <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(30, 34, 71, 0.04)' }}>
+            <div style={{ fontSize: '12px', color: textMuted, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Verwacht Diner</div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: '#C8A24B', marginTop: '4px' }}>{countExpected} gasten</div>
+            <div style={{ fontSize: '11px', color: textMuted, marginTop: '2px' }}>Eerstvolgende aankomst om 19:00</div>
+          </div>
+          <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(30, 34, 71, 0.04)' }}>
+            <div style={{ fontSize: '12px', color: textMuted, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>No-Shows / Conflicts</div>
+            <div style={{ fontSize: '28px', fontWeight: 800, color: countNoShow > 0 ? '#ef4444' : '#10b981', marginTop: '4px' }}>{countNoShow}</div>
+            <div style={{ fontSize: '11px', color: textMuted, marginTop: '2px' }}>0 Dubbele boekingen</div>
           </div>
         </div>
-      )}
 
-      {/* Live Stats Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginBottom: '24px' }}>
-        <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981' }}>{countArrived}</div>
-          <div style={{ fontSize: '10px', color: textMuted, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>Aangekomen</div>
-        </div>
-        <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: '#C8A24B' }}>{countExpected}</div>
-          <div style={{ fontSize: '10px', color: textMuted, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>Verwacht</div>
-        </div>
-        <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '8px', padding: '14px 10px', textAlign: 'center' }}>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: '#ef4444' }}>{countNoShow}</div>
-          <div style={{ fontSize: '10px', color: textMuted, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', marginTop: '4px' }}>No-Shows</div>
-        </div>
-      </div>
+        {/* Executive Multi-Column Grid (Wide Dashboard Layout) */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px', alignItems: 'start' }}>
+          
+          {/* LEFT COLUMN: Proactive Cards & Quick Tools */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            
+            {/* PROACTIEVE KAARTEN STACK */}
+            {activeCards.length > 0 && (
+              <div style={{ background: cardBg, borderRadius: '14px', border: `1px solid ${borderColor}`, padding: '20px', boxShadow: '0 4px 14px rgba(30, 34, 71, 0.04)' }}>
+                <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px', color: textMain, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>Proactieve Advieskaarten</span>
+                  <span style={{ fontSize: '11px', color: textMuted, fontWeight: 500 }}>({activeCards.length} van max 3)</span>
+                </h2>
 
-      {/* Chronological Timeline */}
-      <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px', color: textMain }}>
-        Tijdlijn Vandaag
-      </h2>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {sortedReservations.map(res => {
-          const timeStr = res.start_time.substring(11, 16);
-          const isNextArrival = res.id === nextArrivalId;
-
-          return (
-            <div
-              key={res.id}
-              style={{
-                background: cardBg,
-                border: isNextArrival ? '2px solid #C8A24B' : `1px solid ${borderColor}`,
-                borderRadius: '10px',
-                padding: '16px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-                position: 'relative',
-              }}
-            >
-              {isNextArrival && (
-                <div style={{ position: 'absolute', top: '-10px', right: '14px', background: '#FBF4E6', color: '#1E2247', border: '1px solid #C8A24B', fontSize: '9px', fontWeight: 700, padding: '3px 10px', borderRadius: '20px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                  VOLGENDE AANKOMST
-                </div>
-              )}
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span style={{ fontSize: '18px', fontWeight: 700, color: '#C8A24B' }}>{timeStr}</span>
-                  <div>
-                    <h3 style={{ fontSize: '15px', fontWeight: 700, color: textMain, margin: 0 }}>{res.guest_name}</h3>
-                    <span style={{ fontSize: '12px', color: textMuted, marginTop: '2px', display: 'block' }}>{res.party_size} pers • Tafel {res.table_numbers.join(', ')} ({res.area_name})</span>
-                  </div>
-                </div>
-
-                <button
-                  id={`profile-btn-${res.id}`}
-                  onClick={() => setSelectedGuest(res)}
-                  style={{ background: 'transparent', border: `1px solid ${borderColor}`, color: textMain, borderRadius: '6px', padding: '8px 12px', fontSize: '12px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
-                >
-                  Profiel
-                </button>
-              </div>
-
-              {res.notes_guest && (
-                <div style={{ fontSize: '12px', color: '#1E2247', background: '#FBF4E6', padding: '8px 12px', borderRadius: '6px', borderLeft: '3px solid #C8A24B' }}>
-                  Opmerking: {res.notes_guest}
-                </div>
-              )}
-
-              {/* Status Actions */}
-              <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                {res.status === 'confirmed' && (
-                  <>
-                    <button
-                      onClick={() => handleUpdateStatus(res.id, 'arrived')}
-                      style={{ flex: 1, background: 'rgba(16, 185, 129, 0.12)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '6px', padding: '12px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  {activeCards.map(card => (
+                    <div
+                      key={card.id}
+                      style={{
+                        background: cardBg,
+                        border: '2px solid #C8A24B',
+                        borderRadius: '12px',
+                        padding: '18px',
+                        boxShadow: serviceMode ? 'none' : '0 4px 14px rgba(30, 34, 71, 0.06)',
+                      }}
                     >
-                      Aangekomen
-                    </button>
-                    <button
-                      onClick={() => handleUpdateStatus(res.id, 'no_show')}
-                      style={{ flex: 1, background: 'rgba(239, 68, 68, 0.12)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '6px', padding: '12px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
-                    >
-                      No-Show
-                    </button>
-                  </>
-                )}
-                {res.status === 'arrived' && (
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(16, 185, 129, 0.08)', padding: '10px 14px', borderRadius: '6px', width: '100%' }}>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }}></span>
-                    Aangekomen om {timeStr}
-                  </div>
-                )}
-                {res.status === 'no_show' && (
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: '#ef4444', display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(239, 68, 68, 0.08)', padding: '10px 14px', borderRadius: '6px', width: '100%' }}>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444' }}></span>
-                    No-Show (Tafel vrijgegeven)
-                  </div>
-                )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                        <span style={{ background: '#FBF4E6', color: '#1E2247', fontSize: '10px', fontWeight: 700, padding: '4px 10px', borderRadius: '4px', letterSpacing: '0.08em' }}>
+                          {card.badge_label}
+                        </span>
+                        <span style={{ fontSize: '11px', color: textMuted }}>Verloopt over 12u</span>
+                      </div>
+
+                      <h3 style={{ fontSize: '16px', fontWeight: 700, color: textMain, margin: '0 0 4px 0' }}>{card.title}</h3>
+                      <p style={{ fontSize: '13px', fontWeight: 600, color: '#C8A24B', margin: '0 0 8px 0' }}>{card.subtitle}</p>
+                      <p style={{ fontSize: '12px', color: textMuted, margin: '0 0 14px 0', lineHeight: 1.55 }}>{card.description}</p>
+
+                      <div style={{ display: 'flex', gap: '10px' }}>
+                        <button
+                          onClick={() => handleExecuteCard(card.id)}
+                          style={{ flex: 1, background: '#1E2247', color: '#FFFFFF', border: 'none', borderRadius: '8px', padding: '12px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+                        >
+                          ✓ BEVESTIGEN
+                        </button>
+                        <button
+                          onClick={() => handleDismissCard(card.id)}
+                          style={{ flex: 1, background: 'transparent', border: `1px solid ${borderColor}`, color: textMuted, borderRadius: '8px', padding: '12px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
+                        >
+                          ✕ AFWIJZEN
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
+            )}
+
+            {/* Quick AI Assist Card */}
+            <div style={{ background: cardBg, borderRadius: '14px', border: `1px solid ${borderColor}`, padding: '20px', boxShadow: '0 4px 14px rgba(30, 34, 71, 0.04)' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 700, color: textMain, marginBottom: '6px' }}>Chef's Table Host AI Assist</h3>
+              <p style={{ fontSize: '12px', color: textMuted, marginBottom: '14px' }}>Stel vragen in mensentaal of stel direct sluitingsdagen en keukendruk in.</p>
+              <Link
+                href="/manager/host-chat"
+                style={{ display: 'block', textAlign: 'center', background: '#1E2247', color: '#FFFFFF', padding: '12px', borderRadius: '8px', fontWeight: 700, fontSize: '12px', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.04em' }}
+              >
+                🤖 Open Host AI Chat Workspace
+              </Link>
             </div>
-          );
-        })}
+
+          </div>
+
+          {/* RIGHT COLUMN: Chronological Timeline Vandaag */}
+          <div style={{ background: cardBg, borderRadius: '14px', border: `1px solid ${borderColor}`, padding: '22px', boxShadow: '0 4px 14px rgba(30, 34, 71, 0.04)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: `1px solid ${borderColor}`, paddingBottom: '14px' }}>
+              <div>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, color: textMain, margin: 0 }}>
+                  Reserveringen Tijdlijn Vandaag
+                </h2>
+                <p style={{ fontSize: '12px', color: textMuted, marginTop: '2px' }}>Chronologisch gesorteerd op aankomsttijdstip</p>
+              </div>
+              <button
+                id="open-walkin-btn-timeline"
+                onClick={() => setShowWalkInModal(true)}
+                style={{ background: 'transparent', border: '1px solid #C8A24B', color: '#C8A24B', borderRadius: '8px', padding: '8px 12px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                + Walk-In
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {sortedReservations.map(res => {
+                const timeStr = res.start_time.substring(11, 16);
+                const isNextArrival = res.id === nextArrivalId;
+
+                return (
+                  <div
+                    key={res.id}
+                    style={{
+                      background: serviceMode ? '#1E2247' : '#F8F9FA',
+                      border: isNextArrival ? '2px solid #C8A24B' : `1px solid ${borderColor}`,
+                      borderRadius: '12px',
+                      padding: '18px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      position: 'relative',
+                    }}
+                  >
+                    {isNextArrival && (
+                      <div style={{ position: 'absolute', top: '-10px', right: '16px', background: '#FBF4E6', color: '#1E2247', border: '1px solid #C8A24B', fontSize: '9px', fontWeight: 700, padding: '4px 12px', borderRadius: '20px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                        VOLGENDE AANKOMST
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                        <div style={{ fontSize: '22px', fontWeight: 800, color: '#C8A24B', background: cardBg, padding: '8px 14px', borderRadius: '10px', border: `1px solid ${borderColor}` }}>
+                          {timeStr}
+                        </div>
+                        <div>
+                          <h3 style={{ fontSize: '16px', fontWeight: 700, color: textMain, margin: 0 }}>{res.guest_name}</h3>
+                          <div style={{ fontSize: '13px', color: textMuted, marginTop: '2px', fontWeight: 500 }}>
+                            {res.party_size} personen • Tafel {res.table_numbers.join(', ')} ({res.area_name})
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        {(res.tags || []).map((t, idx) => (
+                          <span key={idx} style={{ background: '#FBF4E6', color: '#1E2247', fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
+                            {t}
+                          </span>
+                        ))}
+                        {(res.allergies || []).length > 0 && (
+                          <span style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', fontSize: '10px', fontWeight: 700, padding: '3px 8px', borderRadius: '4px' }}>
+                            ⚠️ {(res.allergies || []).join(', ')}
+                          </span>
+                        )}
+                        <button
+                          id={`profile-btn-${res.id}`}
+                          onClick={() => setSelectedGuest(res)}
+                          style={{ background: cardBg, border: `1px solid ${borderColor}`, color: textMain, borderRadius: '6px', padding: '6px 12px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', minHeight: '36px' }}
+                        >
+                          Profiel
+                        </button>
+                      </div>
+                    </div>
+
+                    {res.notes_guest && (
+                      <div style={{ fontSize: '12px', color: '#1E2247', background: '#FBF4E6', padding: '10px 14px', borderRadius: '8px', borderLeft: '4px solid #C8A24B' }}>
+                        <span style={{ fontWeight: 700 }}>Opmerking Gast:</span> {res.notes_guest}
+                      </div>
+                    )}
+
+                    {/* Status Actions */}
+                    <div style={{ display: 'flex', gap: '10px', marginTop: '4px' }}>
+                      {res.status === 'confirmed' && (
+                        <>
+                          <button
+                            onClick={() => handleUpdateStatus(res.id, 'arrived')}
+                            style={{ flex: 1, background: 'rgba(16, 185, 129, 0.15)', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '8px', padding: '12px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+                          >
+                            ✓ Aangekomen
+                          </button>
+                          <button
+                            onClick={() => handleUpdateStatus(res.id, 'no_show')}
+                            style={{ flex: 1, background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', border: '1px solid rgba(239, 68, 68, 0.4)', borderRadius: '8px', padding: '12px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '44px' }}
+                          >
+                            ✕ No-Show
+                          </button>
+                        </>
+                      )}
+                      {res.status === 'arrived' && (
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#10b981', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(16, 185, 129, 0.1)', padding: '12px 16px', borderRadius: '8px', width: '100%' }}>
+                          <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }}></span>
+                          Aangekomen om {timeStr} • In Huis
+                        </div>
+                      )}
+                      {res.status === 'no_show' && (
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#ef4444', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(239, 68, 68, 0.1)', padding: '12px 16px', borderRadius: '8px', width: '100%' }}>
+                          <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ef4444' }}></span>
+                          No-Show • Tafel Direct Vrijgegeven
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+        </div>
+
       </div>
 
       {/* 1-Tap Walk-In Modal */}
       {showWalkInModal && (
         <div id="walkin-modal" style={{ position: 'fixed', inset: 0, background: 'rgba(30, 34, 71, 0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 99999 }}>
-          <div style={{ background: '#FFFFFF', border: '1px solid #E8EAF1', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '360px', color: '#1E2247' }}>
-            <h2 style={{ fontSize: '19px', fontWeight: 700, marginBottom: '6px', color: '#1E2247' }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E8EAF1', borderRadius: '14px', padding: '28px', width: '100%', maxWidth: '400px', color: '#1E2247', boxShadow: '0 20px 40px rgba(30, 34, 71, 0.3)' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '6px', color: '#1E2247' }}>
               Walk-In Toevoegen
             </h2>
-            <p style={{ fontSize: '13px', color: '#555555', marginBottom: '20px' }}>Selecteer aantal personen (direct ingeboekt):</p>
+            <p style={{ fontSize: '13px', color: '#555555', marginBottom: '20px' }}>Selecteer aantal personen (direct ingeboekt & tafel toegewezen):</p>
 
-            <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
               <button
                 onClick={() => setWalkInArea('Binnen')}
-                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #E8EAF1', background: walkInArea === 'Binnen' ? '#1E2247' : '#FFFFFF', color: walkInArea === 'Binnen' ? '#FFFFFF' : '#1E2247', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
+                style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #E8EAF1', background: walkInArea === 'Binnen' ? '#1E2247' : '#FFFFFF', color: walkInArea === 'Binnen' ? '#FFFFFF' : '#1E2247', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
               >
                 Binnen
               </button>
               <button
                 onClick={() => setWalkInArea('Terras')}
-                style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #E8EAF1', background: walkInArea === 'Terras' ? '#1E2247' : '#FFFFFF', color: walkInArea === 'Terras' ? '#FFFFFF' : '#1E2247', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
+                style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #E8EAF1', background: walkInArea === 'Terras' ? '#1E2247' : '#FFFFFF', color: walkInArea === 'Terras' ? '#FFFFFF' : '#1E2247', fontWeight: 700, fontSize: '13px', minHeight: '44px' }}
               >
                 Terras
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '10px', marginBottom: '24px' }}>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '20px' }}>
+              {[2, 3, 4, 6].map(num => (
                 <button
                   key={num}
+                  id={`walkin-btn-${num}`}
                   onClick={() => handleCreateWalkIn(num)}
-                  style={{ background: '#F8F9FA', border: '1px solid #E8EAF1', color: '#1E2247', borderRadius: '8px', padding: '14px 0', fontSize: '17px', fontWeight: 700, cursor: 'pointer', minHeight: '52px' }}
+                  style={{ background: '#F8F9FA', border: '2px solid #C8A24B', color: '#1E2247', borderRadius: '10px', padding: '16px', fontSize: '16px', fontWeight: 700, cursor: 'pointer', minHeight: '56px' }}
                 >
-                  {num}p
+                  {num} Personen
                 </button>
               ))}
             </div>
 
             <button
               onClick={() => setShowWalkInModal(false)}
-              style={{ width: '100%', background: 'transparent', border: '1px solid #E8EAF1', color: '#555555', borderRadius: '6px', padding: '12px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', minHeight: '44px' }}
+              style={{ width: '100%', background: 'transparent', border: '1px solid #E8EAF1', color: '#555555', borderRadius: '8px', padding: '14px', fontWeight: 600, fontSize: '13px', cursor: 'pointer', minHeight: '48px' }}
             >
               Annuleren
             </button>
@@ -410,14 +468,14 @@ export default function ManagerDashboard() {
         </div>
       )}
 
-      {/* Guest Profile Slide-Over Drawer */}
+      {/* Guest Profile Modal */}
       {selectedGuest && (
-        <div id="guest-drawer" style={{ position: 'fixed', inset: 0, background: 'rgba(30, 34, 71, 0.75)', zIndex: 99999, display: 'flex', justifyContent: 'flex-end' }}>
-          <div style={{ background: '#FFFFFF', borderLeft: '1px solid #E8EAF1', width: '100%', maxWidth: '380px', height: '100vh', padding: '24px', display: 'flex', flexDirection: 'column', gap: '20px', color: '#1E2247' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E8EAF1', paddingBottom: '16px' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(30, 34, 71, 0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', zIndex: 99999 }}>
+          <div style={{ background: '#FFFFFF', border: '1px solid #E8EAF1', borderRadius: '14px', padding: '28px', width: '100%', maxWidth: '440px', color: '#1E2247', display: 'flex', flexDirection: 'column', gap: '16px', boxShadow: '0 20px 40px rgba(30, 34, 71, 0.3)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E8EAF1', paddingBottom: '14px' }}>
               <div>
                 <h2 style={{ fontSize: '19px', fontWeight: 700, color: '#1E2247', margin: 0 }}>{selectedGuest.guest_name}</h2>
-                <p style={{ fontSize: '12px', color: '#555555', marginTop: '2px' }}>Gastprofiel • {selectedGuest.visit_count || 1}e bezoek</p>
+                <p style={{ fontSize: '12px', color: '#555555', marginTop: '2px' }}>{selectedGuest.visit_count}e bezoek aan Flo's Deli</p>
               </div>
               <button
                 onClick={() => setSelectedGuest(null)}
@@ -427,25 +485,25 @@ export default function ManagerDashboard() {
               </button>
             </div>
 
-            <div style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div><span style={{ color: '#555555' }}>Telefoon:</span> {selectedGuest.phone}</div>
-              <div><span style={{ color: '#555555' }}>E-mail:</span> {selectedGuest.email}</div>
-              <div><span style={{ color: '#555555' }}>Geboekt:</span> {selectedGuest.start_time.substring(11, 16)} uur ({selectedGuest.party_size} pers, {selectedGuest.area_name})</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px', color: '#555555' }}>
+              <div><span style={{ fontWeight: 700, color: '#1E2247' }}>Telefoon:</span> {selectedGuest.phone}</div>
+              <div><span style={{ fontWeight: 700, color: '#1E2247' }}>E-mail:</span> {selectedGuest.email}</div>
+              <div><span style={{ fontWeight: 700, color: '#1E2247' }}>Aankomst:</span> {selectedGuest.start_time.substring(11, 16)} uur</div>
+              <div><span style={{ fontWeight: 700, color: '#1E2247' }}>Tafel & Zone:</span> Tafel {selectedGuest.table_numbers.join(', ')} ({selectedGuest.area_name})</div>
             </div>
 
-            {selectedGuest.allergies && selectedGuest.allergies.length > 0 && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '8px', padding: '12px' }}>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#ef4444', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' }}>Allergieën & Dieet</div>
-                <div style={{ fontSize: '13px', color: '#1E2247' }}>{selectedGuest.allergies.join(', ')}</div>
+            {(selectedGuest.allergies || []).length > 0 && (
+              <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.3)', padding: '12px', borderRadius: '8px', fontSize: '13px', color: '#ef4444', fontWeight: 600 }}>
+                ⚠️ Allergieën / Dieetwensen: {(selectedGuest.allergies || []).join(', ')}
               </div>
             )}
 
-            {selectedGuest.tags && selectedGuest.tags.length > 0 && (
+            {(selectedGuest.tags || []).length > 0 && (
               <div>
-                <div style={{ fontSize: '11px', color: '#555555', marginBottom: '8px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Gast Labels</div>
-                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                  {selectedGuest.tags.map(tag => (
-                    <span key={tag} style={{ background: '#FBF4E6', color: '#1E2247', border: '1px solid #C8A24B', padding: '4px 12px', borderRadius: '20px', fontSize: '11px', fontWeight: 600 }}>
+                <div style={{ fontSize: '11px', color: '#555555', marginBottom: '6px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Labels & Status</div>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {(selectedGuest.tags || []).map((tag, idx) => (
+                    <span key={idx} style={{ background: '#FBF4E6', color: '#1E2247', fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '4px' }}>
                       {tag}
                     </span>
                   ))}
@@ -456,7 +514,7 @@ export default function ManagerDashboard() {
             {selectedGuest.notes_guest && (
               <div>
                 <div style={{ fontSize: '11px', color: '#555555', marginBottom: '6px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Opmerking Gast</div>
-                <div style={{ background: '#FBF4E6', border: '1px solid #C8A24B', padding: '12px', borderRadius: '6px', fontSize: '13px', color: '#1E2247' }}>
+                <div style={{ background: '#FBF4E6', border: '1px solid #C8A24B', padding: '12px', borderRadius: '8px', fontSize: '13px', color: '#1E2247' }}>
                   {selectedGuest.notes_guest}
                 </div>
               </div>
@@ -464,7 +522,7 @@ export default function ManagerDashboard() {
 
             <button
               onClick={() => setSelectedGuest(null)}
-              style={{ marginTop: 'auto', background: '#1E2247', border: 'none', color: '#FFFFFF', borderRadius: '6px', padding: '14px', fontWeight: 700, fontSize: '13px', letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '48px' }}
+              style={{ marginTop: '10px', background: '#1E2247', border: 'none', color: '#FFFFFF', borderRadius: '8px', padding: '14px', fontWeight: 700, fontSize: '13px', letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '48px' }}
             >
               Sluiten
             </button>
@@ -472,7 +530,6 @@ export default function ManagerDashboard() {
         </div>
       )}
 
-    </div>
     </div>
   );
 }

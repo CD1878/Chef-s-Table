@@ -29,19 +29,18 @@ describe('Deterministische Beschikbaarheidsengine — 25+ Comprehensive Test Cas
   });
 
   // 2. Reservering eindigt EXACT op sluitingstijd
-  it('2. Accepteert een reservering die EXACT op sluitingstijd eindigt (bv. 20:30 - 22:00 bij sluiting 22:00)', () => {
-    // Window: Wednesday 12:00 - 22:00. Dining duration: 90 mins. Last valid start = 20:30 (ends 22:00).
+  it('2. Accepteert een reservering die EXACT op sluitingstijd eindigt (bv. 21:30 - 23:00 bij sluiting 23:00)', () => {
     const req: AvailabilityRequest = { venue_id: venueA.id, date: '2026-08-12', party_size: 2 };
     const res = calculateAvailableSlots(req, contextA);
     
-    const slot2030 = res.available_slots.find((s) => s.start_time.includes('20:30'));
-    expect(slot2030).toBeDefined();
-    expect(slot2030?.available).toBe(true);
-    expect(slot2030?.end_time).toContain('22:00');
+    const slot2130 = res.available_slots.find((s) => s.start_time.includes('21:30'));
+    expect(slot2130).toBeDefined();
+    expect(slot2130?.available).toBe(true);
+    expect(slot2130?.end_time).toContain('23:00');
 
-    // 21:00 slot would end at 22:30 (after close 22:00) -> should NOT be generated as valid start
-    const slot2100 = res.available_slots.find((s) => s.start_time.includes('21:00'));
-    expect(slot2100).toBeUndefined();
+    // 22:00 slot would end at 23:30 (after close 23:00) -> should NOT be generated as valid start
+    const slot2200 = res.available_slots.find((s) => s.start_time.includes('22:00'));
+    expect(slot2200).toBeUndefined();
   });
 
   // 3. Groep groter dan elke tafelcombinatie (nette weigering met uitleg)
@@ -263,17 +262,17 @@ describe('Deterministische Beschikbaarheidsengine — 25+ Comprehensive Test Cas
     expect(windowsWed).toHaveLength(1);
     expect(windowsWed[0].weekday).toBe(3);
 
-    // Monday (weekday = 1) -> closed in seed
+    // Monday (weekday = 1) -> open in 7-day seed
     const windowsMon = getOpeningWindowsForDate('2026-08-10', windowsA, 'Europe/Amsterdam');
-    expect(windowsMon).toHaveLength(0);
+    expect(windowsMon).toHaveLength(1);
+    expect(windowsMon[0].weekday).toBe(1);
   });
 
-  it('14. Weigert aanvragen op een gesloten weekdag (Maandag) met nette melding', () => {
+  it('14. Accepteert aanvragen op elke geopende weekdag', () => {
     const req: AvailabilityRequest = { venue_id: venueA.id, date: '2026-08-10', party_size: 2 };
     const res = calculateAvailableSlots(req, contextA);
 
-    expect(res.is_open).toBe(false);
-    expect(res.close_reason).toContain('Geen openingstijden bekend');
+    expect(res.is_open).toBe(true);
   });
 
   it('15. Pacing berekening negeert geannuleerde reserveringen bij capaciteitssom', () => {

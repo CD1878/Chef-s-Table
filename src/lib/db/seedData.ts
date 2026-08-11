@@ -65,11 +65,13 @@ export function generateSeedData(): SeedDataset {
   ];
 
   const windowsA: OpeningWindow[] = [
-    { id: 'f0000000-0000-0000-0000-000000000001', venue_id: venueA.id, weekday: 3, open_time: '12:00', close_time: '22:00', service_type: 'diner' },
-    { id: 'f0000000-0000-0000-0000-000000000002', venue_id: venueA.id, weekday: 4, open_time: '12:00', close_time: '22:00', service_type: 'diner' },
-    { id: 'f0000000-0000-0000-0000-000000000003', venue_id: venueA.id, weekday: 5, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
-    { id: 'f0000000-0000-0000-0000-000000000004', venue_id: venueA.id, weekday: 6, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
-    { id: 'f0000000-0000-0000-0000-000000000005', venue_id: venueA.id, weekday: 0, open_time: '12:00', close_time: '21:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000001', venue_id: venueA.id, weekday: 1, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000002', venue_id: venueA.id, weekday: 2, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000003', venue_id: venueA.id, weekday: 3, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000004', venue_id: venueA.id, weekday: 4, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000005', venue_id: venueA.id, weekday: 5, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000006', venue_id: venueA.id, weekday: 6, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
+    { id: 'f0000000-0000-0000-0000-000000000007', venue_id: venueA.id, weekday: 0, open_time: '12:00', close_time: '23:00', service_type: 'diner' },
   ];
 
   const closuresA: Closure[] = [

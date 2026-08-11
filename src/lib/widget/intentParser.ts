@@ -83,6 +83,7 @@ export function parseGuestIntent(
   let targetTime: string | undefined;
 
   const timeExactMatch = text.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);
+  const timeSingleDigitMatch = text.match(/\b([01]?\d|2[0-3])[:.](\d)\b/);
   const timePmMatch = text.match(/\b(\d{1,2})\s*pm\b/);
   const timeHalfMatch = text.match(/\bhalf\s*(\d{1,2})\b/);
   const timeUurMatch = text.match(/\b(\d{1,2})\s*(uur|u|o'clock)\b/);
@@ -93,6 +94,10 @@ export function parseGuestIntent(
   if (timeExactMatch) {
     const hour = timeExactMatch[1].padStart(2, '0');
     const min = timeExactMatch[2];
+    targetTime = `${hour}:${min}`;
+  } else if (timeSingleDigitMatch) {
+    const hour = timeSingleDigitMatch[1].padStart(2, '0');
+    const min = timeSingleDigitMatch[2] + '0';
     targetTime = `${hour}:${min}`;
   } else if (timePmMatch) {
     const hour = (parseInt(timePmMatch[1], 10) + 12).toString().padStart(2, '0');

@@ -59,8 +59,8 @@ export function generateSeedData(): SeedDataset {
   const tablesA: Table[] = [
     { id: tableA1_id, area_id: areaA1.id, venue_id: venueA.id, number: '1', min_seats: 1, max_seats: 2, combinable_with: [tableA2_id], active: true },
     { id: tableA2_id, area_id: areaA1.id, venue_id: venueA.id, number: '2', min_seats: 1, max_seats: 2, combinable_with: [tableA1_id], active: true },
-    { id: tableA3_id, area_id: areaA1.id, venue_id: venueA.id, number: '3', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
-    { id: tableA4_id, area_id: areaA1.id, venue_id: venueA.id, number: '4', min_seats: 4, max_seats: 6, combinable_with: [], active: true },
+    { id: tableA3_id, area_id: areaA1.id, venue_id: venueA.id, number: '3', min_seats: 2, max_seats: 4, combinable_with: [tableA4_id], active: true },
+    { id: tableA4_id, area_id: areaA1.id, venue_id: venueA.id, number: '4', min_seats: 4, max_seats: 6, combinable_with: [tableA3_id], active: true },
     { id: tableA5_id, area_id: areaA2.id, venue_id: venueA.id, number: 'T1', min_seats: 2, max_seats: 4, combinable_with: [], active: true },
   ];
 

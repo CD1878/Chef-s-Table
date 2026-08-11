@@ -407,7 +407,9 @@
         state.date = data.date || new Date().toISOString().substring(0, 10);
         state.target_time = data.time || '20:00';
         if (data.area_pref) state.area_pref = data.area_pref;
-        if (data.party_size) state.party_size = data.party_size;
+        
+        // STRICT PARSER RULE: Omitted party_size must ALWAYS trigger asking prompt
+        state.party_size = data.party_size;
 
         if (!state.party_size) {
           state.step = 'awaiting_party_size';
@@ -417,6 +419,7 @@
               <button class="chip-btn" data-party="3" data-action="set_party">3 personen</button>
               <button class="chip-btn" data-party="4" data-action="set_party">4 personen</button>
               <button class="chip-btn" data-party="6" data-action="set_party">6 personen</button>
+              <button class="chip-btn" data-party="8" data-action="set_party">8 personen</button>
             </div>
           `);
           return;

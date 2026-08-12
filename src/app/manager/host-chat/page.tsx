@@ -133,46 +133,46 @@ export default function HostChatPage() {
   };
 
   return (
-    <div style={{ background: '#E8EAF1', color: '#1E2247', minHeight: '100vh', padding: '24px 32px', fontFamily: "'Poppins', system-ui, sans-serif", width: '100%' }}>
-      <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ background: '#E8EAF1', color: '#1E2247', minHeight: '100vh', padding: '20px 24px', fontFamily: "'Poppins', system-ui, sans-serif", width: '100%', boxSizing: 'border-box' }}>
+      <div style={{ width: '100%', maxWidth: '1360px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
         {/* Executive Top Header & Navigation Bar */}
-        <header style={{ background: '#1E2247', color: '#FFFFFF', padding: '16px 24px', borderRadius: '14px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', boxShadow: '0 8px 24px rgba(30, 34, 71, 0.15)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '36px', width: 'auto' }} />
+        <header style={{ background: '#1E2247', color: '#FFFFFF', padding: '14px 20px', borderRadius: '14px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', boxShadow: '0 6px 20px rgba(30, 34, 71, 0.12)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '32px', width: 'auto' }} />
             <div>
               <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#FFFFFF', margin: 0, letterSpacing: '-0.01em' }}>
-                Chef's Table Host • AI Assistente
+                Chef's Table Host • AI Chat
               </h1>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '3px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
                 <span style={{ fontSize: '11px', color: '#C8A24B', fontWeight: 600 }}>Flo's Deli Amsterdam</span>
                 <span style={{ fontSize: '10px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '1px 8px', fontWeight: 700 }}>● ONLINE</span>
               </div>
             </div>
           </div>
 
-          {/* Navigation Tabs */}
-          <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            <Link href="/manager" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
-              📋 Vandaag Tijdlijn
+          {/* Compact Global Navigation Tabs */}
+          <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+            <Link href="/manager" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              📋 Vandaag
             </Link>
-            <Link href="/manager/host-chat" style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}>
-              🤖 Host AI Chat
+            <Link href="/manager/host-chat" style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              🤖 Host Chat
             </Link>
-            <Link href="/manager/briefing" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/briefing" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               📄 Briefing
             </Link>
-            <Link href="/manager/onboarding" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/onboarding" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               ⚙️ Onboarding
             </Link>
-            <Link href="/manager/self-check" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '8px 14px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/self-check" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               🩺 Self-Check
             </Link>
           </nav>
 
           <button
             onClick={() => setShowAuditDrawer(true)}
-            style={{ background: 'transparent', border: '1px solid #C8A24B', color: '#C8A24B', borderRadius: '8px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '40px' }}
+            style={{ background: 'transparent', border: '1px solid #C8A24B', color: '#C8A24B', borderRadius: '6px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '38px', whiteSpace: 'nowrap' }}
           >
             Audit Log ({auditLog.length})
           </button>

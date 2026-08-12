@@ -57,6 +57,7 @@ export default function ManagerDashboard() {
   const [selectedGuest, setSelectedGuest] = useState<ReservationItem | null>(null);
   const [showWalkInModal, setShowWalkInModal] = useState(false);
   const [walkInArea, setWalkInArea] = useState<'Binnen' | 'Terras'>('Binnen');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'expected' | 'arrived' | 'noshow'>('all');
   const [, setLoading] = useState(false);
 
   // Proactive Cards state
@@ -299,7 +300,9 @@ export default function ManagerDashboard() {
 
           {/* RIGHT COLUMN: Chronological Timeline Vandaag */}
           <div style={{ background: cardBg, borderRadius: '14px', border: `1px solid ${borderColor}`, padding: '22px', boxShadow: '0 4px 14px rgba(30, 34, 71, 0.04)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: `1px solid ${borderColor}`, paddingBottom: '14px' }}>
+            
+            {/* Header & Walk-In Button */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', borderBottom: `1px solid ${borderColor}`, paddingBottom: '12px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, color: textMain, margin: 0 }}>
                   Reserveringen Tijdlijn Vandaag
@@ -309,15 +312,58 @@ export default function ManagerDashboard() {
               <button
                 id="open-walkin-btn-timeline"
                 onClick={() => setShowWalkInModal(true)}
-                style={{ background: 'transparent', border: '1px solid #C8A24B', color: '#C8A24B', borderRadius: '8px', padding: '8px 12px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+                style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
               >
-                + Walk-In
+                + Walk-In Registreren
+              </button>
+            </div>
+
+            {/* Live Host Status Banner (Proactieve Samenvatting) */}
+            <div style={{ background: serviceMode ? 'rgba(200, 162, 75, 0.15)' : '#FBF4E6', border: '1px solid #C8A24B', borderRadius: '10px', padding: '10px 14px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span style={{ fontSize: '16px' }}>💡</span>
+              <div style={{ fontSize: '12px', color: textMain, fontWeight: 500, lineHeight: 1.4 }}>
+                <b>Live Host Insight:</b> Jan de Boer (2p) is in huis. Volgende verwachte aankomst is <b>Sanne Jansen (4p)</b> om 19:00 uur op Tafel 3.
+              </div>
+            </div>
+
+            {/* Quick Filter Tabs for Timeline */}
+            <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' }}>
+              <button
+                onClick={() => setStatusFilter('all')}
+                style={{ background: statusFilter === 'all' ? '#1E2247' : (serviceMode ? '#151833' : '#F8F9FA'), color: statusFilter === 'all' ? '#FFFFFF' : textMain, border: `1px solid ${borderColor}`, padding: '6px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                📋 Alles ({sortedReservations.length})
+              </button>
+              <button
+                onClick={() => setStatusFilter('expected')}
+                style={{ background: statusFilter === 'expected' ? '#C8A24B' : (serviceMode ? '#151833' : '#F8F9FA'), color: statusFilter === 'expected' ? '#1E2247' : textMuted, border: `1px solid ${borderColor}`, padding: '6px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                ⏳ Verwacht ({sortedReservations.filter(r => r.status === 'confirmed').length})
+              </button>
+              <button
+                onClick={() => setStatusFilter('arrived')}
+                style={{ background: statusFilter === 'arrived' ? '#10B981' : (serviceMode ? '#151833' : '#F8F9FA'), color: statusFilter === 'arrived' ? '#FFFFFF' : textMuted, border: `1px solid ${borderColor}`, padding: '6px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                🟢 In Huis ({sortedReservations.filter(r => r.status === 'arrived').length})
+              </button>
+              <button
+                onClick={() => setStatusFilter('noshow')}
+                style={{ background: statusFilter === 'noshow' ? '#EF4444' : (serviceMode ? '#151833' : '#F8F9FA'), color: statusFilter === 'noshow' ? '#FFFFFF' : textMuted, border: `1px solid ${borderColor}`, padding: '6px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
+              >
+                🚫 No-Shows ({sortedReservations.filter(r => r.status === 'no_show').length})
               </button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {sortedReservations.map(res => {
-                const timeStr = res.start_time.substring(11, 16);
+              {sortedReservations
+                .filter(r => {
+                  if (statusFilter === 'expected') return r.status === 'confirmed';
+                  if (statusFilter === 'arrived') return r.status === 'arrived';
+                  if (statusFilter === 'noshow') return r.status === 'no_show';
+                  return true;
+                })
+                .map(res => {
+                  const timeStr = res.start_time.substring(11, 16);
                 const isNextArrival = res.id === nextArrivalId;
 
                 return (

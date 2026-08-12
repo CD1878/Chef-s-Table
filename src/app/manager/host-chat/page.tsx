@@ -179,7 +179,7 @@ export default function HostChatPage() {
         </header>
 
         {/* Responsive Dashboard Main Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '20px', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 380px) minmax(0, 1fr)', gap: '20px', alignItems: 'start' }}>
           
           {/* LEFT SIDEBAR: Presets & Live Status */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

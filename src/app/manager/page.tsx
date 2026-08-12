@@ -148,62 +148,62 @@ export default function ManagerDashboard() {
   const borderColor = serviceMode ? 'rgba(255, 255, 255, 0.1)' : '#E8EAF1';
 
   return (
-    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 32px', fontFamily: "'Poppins', system-ui, sans-serif", width: '100%' }}>
-      <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '20px 24px', fontFamily: "'Poppins', system-ui, sans-serif", width: '100%', boxSizing: 'border-box' }}>
+      <div style={{ width: '100%', maxWidth: '1360px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
         
         {/* Executive Top Header & Navigation Bar */}
-        <header style={{ background: serviceMode ? '#151833' : '#1E2247', color: '#FFFFFF', padding: '18px 28px', borderRadius: '16px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', boxShadow: '0 8px 24px rgba(30, 34, 71, 0.15)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '38px', width: 'auto' }} />
+        <header style={{ background: serviceMode ? '#151833' : '#1E2247', color: '#FFFFFF', padding: '14px 20px', borderRadius: '14px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px', boxShadow: '0 6px 20px rgba(30, 34, 71, 0.12)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <img src="/chef-digital-logo.png" alt="Chef Digital Logo" style={{ height: '32px', width: 'auto' }} />
             <div>
-              <h1 style={{ fontSize: '20px', fontWeight: 700, color: '#FFFFFF', margin: 0, letterSpacing: '-0.01em' }}>
-                Flo's Deli • Executive Dashboard
+              <h1 style={{ fontSize: '18px', fontWeight: 700, color: '#FFFFFF', margin: 0, letterSpacing: '-0.01em' }}>
+                Flo's Deli • Dashboard
               </h1>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '3px' }}>
-                <span style={{ fontSize: '12px', color: '#C8A24B', fontWeight: 600 }}>Dinsdag 11 augustus 2026</span>
-                <span style={{ fontSize: '10px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '2px 10px', fontWeight: 700 }}>● ONLINE</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                <span style={{ fontSize: '11px', color: '#C8A24B', fontWeight: 600 }}>Dinsdag 11 augustus 2026</span>
+                <span style={{ fontSize: '10px', background: 'rgba(16, 185, 129, 0.2)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)', borderRadius: '12px', padding: '1px 8px', fontWeight: 700 }}>● ONLINE</span>
               </div>
             </div>
           </div>
 
-          {/* Global Navigation Tabs */}
-          <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-            <Link href="/manager" style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 700, textDecoration: 'none' }}>
-              📋 Vandaag Tijdlijn
+          {/* Compact Global Navigation Tabs */}
+          <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+            <Link href="/manager" style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              📋 Vandaag
             </Link>
-            <Link href="/manager/host-chat" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
-              🤖 Host AI Chat
+            <Link href="/manager/host-chat" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
+              🤖 Host Chat
             </Link>
-            <Link href="/manager/briefing" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/briefing" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               📄 Briefing
             </Link>
-            <Link href="/manager/onboarding" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/onboarding" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               ⚙️ Onboarding
             </Link>
-            <Link href="/manager/self-check" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '8px', padding: '10px 16px', fontSize: '12px', fontWeight: 600, textDecoration: 'none' }}>
+            <Link href="/manager/self-check" style={{ background: 'rgba(255, 255, 255, 0.08)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.15)', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 600, textDecoration: 'none', whiteSpace: 'nowrap' }}>
               🩺 Self-Check
             </Link>
           </nav>
 
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '8px' }}>
             <button
               onClick={() => setServiceMode(!serviceMode)}
-              style={{ background: serviceMode ? '#C8A24B' : 'rgba(255, 255, 255, 0.12)', color: serviceMode ? '#1E2247' : '#FFFFFF', border: 'none', borderRadius: '8px', padding: '10px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '42px' }}
+              style={{ background: serviceMode ? '#C8A24B' : 'rgba(255, 255, 255, 0.12)', color: serviceMode ? '#1E2247' : '#FFFFFF', border: 'none', borderRadius: '6px', padding: '8px 12px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '38px', whiteSpace: 'nowrap' }}
             >
-              {serviceMode ? '☀️ Licht Thema' : '🌙 Servicemodus'}
+              {serviceMode ? '☀️ Licht' : '🌙 Servicemodus'}
             </button>
             <button
               id="open-walkin-btn"
               onClick={() => setShowWalkInModal(true)}
-              style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '8px', padding: '10px 18px', fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '42px' }}
+              style={{ background: '#C8A24B', color: '#1E2247', border: 'none', borderRadius: '6px', padding: '8px 14px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', cursor: 'pointer', minHeight: '38px', whiteSpace: 'nowrap' }}
             >
-              + Walk-In Registreren
+              + Walk-In
             </button>
           </div>
         </header>
 
         {/* Top Metric Cards Bar across full width */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '14px' }}>
           <div style={{ background: cardBg, border: `1px solid ${borderColor}`, borderRadius: '12px', padding: '18px 20px', boxShadow: '0 4px 12px rgba(30, 34, 71, 0.04)' }}>
             <div style={{ fontSize: '12px', color: textMuted, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>Bezetting Vandaag</div>
             <div style={{ fontSize: '28px', fontWeight: 800, color: '#10b981', marginTop: '4px' }}>85%</div>
@@ -227,7 +227,7 @@ export default function ManagerDashboard() {
         </div>
 
         {/* Executive Multi-Column Grid (Wide Dashboard Layout) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '20px', alignItems: 'start' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 400px) minmax(0, 1fr)', gap: '20px', alignItems: 'start' }}>
           
           {/* LEFT COLUMN: Proactive Cards & Quick Tools */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>

@@ -133,8 +133,8 @@ export default function HostChatPage() {
   };
 
   return (
-    <div style={{ background: '#E8EAF1', color: '#1E2247', minHeight: '100vh', padding: '24px 16px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
-      <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ background: '#E8EAF1', color: '#1E2247', minHeight: '100vh', padding: '24px 32px', fontFamily: "'Poppins', system-ui, sans-serif", width: '100%' }}>
+      <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         
         {/* Executive Top Header & Navigation Bar */}
         <header style={{ background: '#1E2247', color: '#FFFFFF', padding: '16px 24px', borderRadius: '14px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', boxShadow: '0 8px 24px rgba(30, 34, 71, 0.15)' }}>

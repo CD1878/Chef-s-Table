@@ -148,8 +148,8 @@ export default function ManagerDashboard() {
   const borderColor = serviceMode ? 'rgba(255, 255, 255, 0.1)' : '#E8EAF1';
 
   return (
-    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 20px', fontFamily: "'Poppins', system-ui, sans-serif" }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ background: bgMain, color: textMain, minHeight: '100vh', padding: '24px 32px', fontFamily: "'Poppins', system-ui, sans-serif", width: '100%' }}>
+      <div style={{ width: '100%', maxWidth: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         
         {/* Executive Top Header & Navigation Bar */}
         <header style={{ background: serviceMode ? '#151833' : '#1E2247', color: '#FFFFFF', padding: '18px 28px', borderRadius: '16px', borderBottom: '3px solid #C8A24B', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', boxShadow: '0 8px 24px rgba(30, 34, 71, 0.15)' }}>
